@@ -151,3 +151,14 @@ All routes are under `/api/v1`. Errors use the standard shape.
 | `PATCH /ai/model-versions/{id}` | Change `status`, `eval_metrics`, `artifact_uri`, `notes`. `candidate` and `promoted` need `eval_metrics` (400 `evaluation_required`) | org admin |
 
 Agent run requests accept `use_project_memory` (default true); run responses include `use_memory` and `context_refs`.
+
+## Phase 6: engineering agents and intelligence
+
+| Method and path | Purpose | Who |
+|---|---|---|
+| `POST /projects/{pid}/agents/{key}/runs` | New agent keys: `coding`, `testing`, `security`, `documentation`, `devops`, `monitoring` (same request and response as Phase 4) | roles listed per agent; project managers may run all |
+| `GET /projects/{pid}/engineering/metrics` | Open and finished items, bugs, cycle time, sprint delivery, at-risk items (two or more warning signs), approval waits, agent usage, artifacts by status | project member; artifact figures and agent runs respect the caller's visibility |
+| `GET /projects/{pid}/engineering/impact?entity=work_item\|artifact&id=` | What depends on the item, with relation, depth and a review flag | project member; hidden artifacts return 404 or are omitted |
+| `GET /projects/{pid}/work-items/{id}/predictions` | `effort`, `defect` and `late` predictions with evidence: examples used, leave-one-out error versus baseline, nearest finished items, `reliable` and `available` flags | project member |
+
+New artifact types: `code_proposal`, `security_report`, `documentation`, `devops_plan`, `health_report`.

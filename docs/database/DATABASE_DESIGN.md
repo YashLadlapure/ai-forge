@@ -102,3 +102,6 @@ erDiagram
 - `rag_evaluations` (project, k, approved_only, embed model, case count, recall_at_k, mrr, cases JSON).
 - `model_versions` (organization, name, version, base model, license, status, training config, dataset card, eval metrics, artifact URI, notes).
 - `agent_runs.use_memory`, `agent_runs.context_refs`. PostgreSQL gets the `vector` extension.
+
+## Phase 6 additions (migration 0005)
+- `work_items.completed_at` (nullable): set when an item enters the final column, cleared on reopen. Items completed before this column existed stay NULL.

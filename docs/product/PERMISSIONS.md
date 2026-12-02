@@ -80,6 +80,8 @@ Phase 4 implementation: an agent run executes as the requesting user (same proje
 
 Phase 5 implementation: project memory search returns only passages from artifacts the caller may view, filtered in the query itself; by default only approved versions. Reindexing and retrieval evaluation are project-manager actions. Document import is a normal artifact create and needs a role that may create artifacts. Registering or changing a fine-tuned model version is limited to organization admins. An agent's memory context is retrieved as the requester.
 
+Phase 6 implementation: allowed roles per new agent: coding (developer, architect, data/ML engineer), testing (QA engineer, developer, business analyst), security (security engineer, architect, developer, DevOps engineer), documentation (developer, business analyst, architect, designer, QA engineer, DevOps engineer), DevOps (DevOps engineer, developer, architect), monitoring (architect, DevOps engineer, business analyst); project managers may run all. Engineering metrics, change impact and predictions are visible to every project member, with artifact figures and impact limited to artifacts the caller may view and agent-run figures limited to the caller's own runs unless they manage the project.
+
 ## 7. Cross-team scenarios (checked by tests in later phases)
 
 - Designer submits UI design → reviewer approves → Developer/QA/Security/DevOps can **view** it; none can edit it.

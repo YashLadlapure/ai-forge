@@ -155,6 +155,11 @@ export const ARTIFACT_TYPES = [
   "risk_register",
   "release_plan",
   "retrospective",
+  "code_proposal",
+  "security_report",
+  "documentation",
+  "devops_plan",
+  "health_report",
   "other",
 ] as const;
 
@@ -473,4 +478,45 @@ export interface ModelVersion {
   artifact_uri: string;
   notes: string;
   created_at: string;
+}
+
+export interface EngineeringMetrics {
+  open_items: number;
+  done_items: number;
+  open_bugs: number;
+  total_bugs: number;
+  open_by_status: Record<string, number>;
+  cycle_time: { completed_items: number; median_days: number | null; p85_days: number | null; note: string };
+  velocity: { sprint: string; status: string; items: number; done_items: number; points: number; done_points: number }[];
+  at_risk: { item_id: string; key: string; title: string; status: string; signals: string[] }[];
+  approvals: { pending: number; decided: number; median_decision_hours: number | null; oldest_pending_days: number | null };
+  agents: { runs_30d: number; succeeded: number; failed: number; scope: "project" | "own" };
+  artifacts_by_status: Record<string, number>;
+}
+
+export interface ImpactNode {
+  entity: "work_item" | "artifact";
+  id: string;
+  title: string;
+  key: string | null;
+  status: string;
+  relation: string;
+  depth: number;
+  needs_review: boolean;
+}
+
+export interface ImpactOut { root_title: string; nodes: ImpactNode[]; note: string }
+
+export interface PredictionT {
+  kind: "effort" | "defect" | "late";
+  available: boolean;
+  reliable: boolean;
+  value: number | null;
+  display: string;
+  metric: string;
+  model_error: number | null;
+  baseline_error: number | null;
+  examples: number;
+  reason: string;
+  neighbours: { key: string; title: string; outcome: string; similarity: number }[];
 }

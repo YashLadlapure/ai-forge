@@ -67,3 +67,17 @@ FRONTEND_ARCHITECTURE, MODEL_ROUTER_DESIGN (design in AGENT_ARCHITECTURE for now
 | Training a model and comparing it with the base model | Not implemented: no licensed dataset, no training run |
 | OpenAI or Ollama embeddings against real services | Not tested |
 | OCR, stored originals, background indexing | Not implemented |
+
+## Phase 6 status
+
+| Area | Status |
+|---|---|
+| Coding, Testing, Security, Documentation, DevOps, Monitoring agents | Completed as text-producing agents (tested with the demo model and scripted providers) |
+| Engineering dashboard: delivery metrics, at-risk items, approvals, agent usage | Completed |
+| Change-impact analysis for artifacts and work items | Completed |
+| Effort, bug-risk and late-delivery predictions | Completed as analogy estimators with a leave-one-out self-test; not trained ML models |
+| Real model quality for the six agents | Not tested |
+| Prediction accuracy on real project history | Not tested |
+| Sandboxed code execution, running tests, security scans, GitHub and CI integration | Not implemented (Phase 7) |
+| Cycle time for items finished before this phase | Not available (no recorded time) |
+| Cost and token spend reporting | Not implemented |

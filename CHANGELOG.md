@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased] — Phase 6: Engineering Agents and Intelligence
+### Added
+- Coding, Testing and QA, Security, Documentation, DevOps, and Monitoring agents on the existing run, approval and provenance path. Output is text; nothing is executed or applied.
+- Engineering dashboard: open and finished work, bugs, cycle time, sprint delivery, items with two or more warning signs, approval waits, agent usage.
+- Change-impact analysis for artifacts and work items, respecting artifact visibility.
+- Effort, bug-risk and late-delivery predictions from similar finished items, each tested on the project's own history against a naive baseline and labelled unreliable when it does not beat it.
+- `work_items.completed_at` (migration 0005); five new artifact types; the monitoring agent reads platform-computed metrics.
+- 8 new backend tests (95 total, SQLite and PostgreSQL).
+### Not implemented or not verified
+- No trained ML models, no code execution sandbox, no real test runs, scans, GitHub or CI integration.
+- Real-model output quality for the new agents and prediction accuracy on real projects are untested.
+
 ## [Unreleased] — Phase 5: Custom LLM, Fine-Tuning and RAG
 ### Added
 - Project memory: heading-aware chunking, embeddings (offline hash, OpenAI, Ollama), pgvector cosine search, lazy indexing of current and approved artifact versions, access filtering inside the query.

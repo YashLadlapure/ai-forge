@@ -16,6 +16,7 @@ const TABS = [
   { href: "/artifacts", label: "Artifacts" },
   { href: "/agents", label: "AI Agents" },
   { href: "/memory", label: "Project Memory" },
+  { href: "/engineering", label: "Engineering" },
   { href: "/objectives", label: "Objectives & Scope" },
   { href: "/members", label: "Members" },
   { href: "/activity", label: "Activity" },
