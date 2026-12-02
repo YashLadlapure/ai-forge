@@ -1,0 +1,54 @@
+"""Application settings, loaded from AIFORGE_* environment variables (see .env.example)."""
+
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+_DEV_SECRET = "dev-only-insecure-secret-change-me-32bytes!!"  # noqa: S105 - dev default, rejected in production
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="AIFORGE_", env_file=("../.env", ".env"), extra="ignore"
+    )
+
+    env: Literal["development", "test", "production"] = "development"
+    db_url: str = "postgresql+psycopg://aiforge:change-me@localhost:5432/aiforge"
+    cors_origins: str = "http://localhost:3000"
+
+    jwt_secret: str = _DEV_SECRET
+    access_token_minutes: int = 15
+    refresh_token_days: int = 14
+    password_reset_minutes: int = 60
+    invitation_days: int = 7
+
+    max_failed_logins: int = 5
+    lockout_minutes: int = 15
+    rate_limit_enabled: bool = True
+    auth_rate_limit_per_minute: int = 20
+    max_request_bytes: int = 1_000_000
+
+    @model_validator(mode="after")
+    def _reject_insecure_production(self) -> "Settings":
+        if self.env == "production" and (
+            self.jwt_secret == _DEV_SECRET or len(self.jwt_secret) < 32
+        ):
+            raise ValueError(
+                "AIFORGE_JWT_SECRET must be a unique value of 32+ characters in production"
+            )
+        return self
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def cookie_secure(self) -> bool:
+        return self.env == "production"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
