@@ -78,14 +78,23 @@ Work items are one resource: requirements, epics, stories, tasks, subtasks and b
 | POST | /approvals/{id}/request-revision | `comments` required |
 | POST | /approvals/{id}/edit-approve | Phase 4, agent proposals only |
 
-### AI (Phase 4+)
-| GET | /agents | Registry (definitions, availability) |
-| POST | /projects/{pid}/agents/{agent_key}/runs | `{ "task", "input_artifact_ids", "params", "model_hint" }` → 202 `{ job_id, run_id }` |
-| GET | /projects/{pid}/agent-runs, /agent-runs/{id} | History, output, provenance, usage |
-| GET | /models, /models/{id}/health; POST /models/{id}/check | Registered models and availability |
-| PUT | /org/model-configurations/{id} | Provider/model config (admin) — no secrets in responses |
-| POST | /evaluations, GET /evaluations/{id} | Model comparison runs (async) |
-| GET | /jobs/{id} | Job status |
+### AI (Phase 4, implemented)
+| Method | Path | Notes |
+|---|---|---|
+| GET | /ai/providers | Provider availability (`openai`, `ollama`, `demo`); never returns keys |
+| GET/POST | /ai/models | Registered models; POST is org admin only |
+| PATCH/DELETE | /ai/models/{id} | Admin: label, temperature, enabled, default |
+| GET | /projects/{pid}/agents | Registry with `can_run` for the caller |
+| POST | /projects/{pid}/agents/{key}/runs | `{ task, input_artifact_ids, target_artifact_id?, feedback?, model_id?, stage_key?, title?, submit_for_approval }` → 202 run (status `queued`) |
+| GET | /projects/{pid}/agent-runs[/{id}] | Requester and project managers only; detail includes validated output and per-call records |
+| POST | /projects/{pid}/agent-runs/{id}/cancel | Queued or running runs |
+| GET | /projects/{pid}/artifacts/{id}/provenance | Runs that produced versions of the artifact |
+
+Run statuses: `queued`, `running`, `succeeded`, `failed`, `cancelled`. Clients poll the run.
+
+### AI (later phases)
+| GET | /models/{id}/health | Phase 5+ |
+| POST | /evaluations, GET /evaluations/{id} | Model comparison runs (Phase 8) |
 
 ### RAG / ML (Phase 5–6)
 `POST /projects/{pid}/rag/search` (permission-filtered, returns chunks + source refs), `POST /projects/{pid}/rag/ingest` (202 job), `GET /projects/{pid}/rag/status`; `POST /projects/{pid}/ml/predict/{effort|risk|defect}` (returns `{status: "model_not_trained"}` honestly), `GET /ml/models`, `POST /ml/models/{id}/evaluate`.

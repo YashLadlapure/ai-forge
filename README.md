@@ -4,8 +4,8 @@ AI-powered end-to-end SDLC automation and project management platform: one organ
 
 ## Status
 
-**Phase 3 — Project workspace and adaptive SDLC** (in review): backlog, board, sprints, milestones, requirements, methodology-specific workflows with exit criteria, versioned artifacts and approval gates, on top of the Phase 2 platform (sign-in, organizations, roles, projects, dashboard, audit log).
-Agents and integrations arrive in later phases. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) for the eight-phase plan and current status.
+**Phase 4 — AI agent framework and model integrations** (in review): OpenAI and Ollama providers behind a model router, an agent registry, background runs with history and provenance, and the Requirements, Planning and Architecture agents whose drafts go through human approval. Built on **Phase 3** (project workspace and adaptive SDLC): backlog, board, sprints, milestones, requirements, methodology-specific workflows with exit criteria, versioned artifacts and approval gates, on top of the Phase 2 platform (sign-in, organizations, roles, projects, dashboard, audit log).
+The remaining agents, RAG, the custom model and GitHub arrive in later phases. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) for the eight-phase plan and current status.
 
 ## Documentation index
 

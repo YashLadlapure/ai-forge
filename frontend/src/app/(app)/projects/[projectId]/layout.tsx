@@ -14,6 +14,7 @@ const TABS = [
   { href: "/requirements", label: "Requirements" },
   { href: "/workflow", label: "Workflow" },
   { href: "/artifacts", label: "Artifacts" },
+  { href: "/agents", label: "AI Agents" },
   { href: "/objectives", label: "Objectives & Scope" },
   { href: "/members", label: "Members" },
   { href: "/activity", label: "Activity" },

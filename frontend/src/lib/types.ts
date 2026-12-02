@@ -351,3 +351,80 @@ export interface Overview {
   current_stage: string | null;
   stage_ready: boolean;
 }
+
+export interface AgentInfo {
+  key: string;
+  name: string;
+  description: string;
+  artifact_type: string;
+  input_types: string[];
+  allowed_roles: string[];
+  can_run: boolean;
+}
+
+export interface ModelCall {
+  provider: string;
+  model: string;
+  status: "ok" | "error" | "invalid_output";
+  error: string | null;
+  tokens_in: number | null;
+  tokens_out: number | null;
+  latency_ms: number;
+  created_at: string;
+}
+
+export interface AgentRun {
+  id: string;
+  agent_key: string;
+  agent_name: string;
+  status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+  task: string;
+  feedback: string;
+  requested_by: string;
+  requested_by_name: string;
+  input_artifact_ids: string[];
+  target_artifact_id: string | null;
+  error: string | null;
+  provider: string | null;
+  model: string | null;
+  prompt_version: string | null;
+  tokens_in: number | null;
+  tokens_out: number | null;
+  latency_ms: number | null;
+  result_artifact_id: string | null;
+  result_version: number | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+  output: Record<string, unknown> | null;
+  calls: ModelCall[] | null;
+}
+
+export interface AiModel {
+  id: string;
+  provider: string;
+  model: string;
+  label: string;
+  enabled: boolean;
+  is_default: boolean;
+  temperature: number;
+}
+
+export interface ProviderInfo {
+  name: string;
+  configured: boolean;
+  available: boolean;
+  detail: string;
+  models: string[];
+}
+
+export interface Provenance {
+  run_id: string;
+  agent_name: string;
+  version_number: number | null;
+  provider: string | null;
+  model: string | null;
+  prompt_version: string | null;
+  requested_by_name: string;
+  created_at: string;
+}

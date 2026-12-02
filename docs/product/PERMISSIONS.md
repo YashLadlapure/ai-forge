@@ -76,6 +76,8 @@ Phase 3 verbs: `work.edit`, `sprint.manage`, `workflow.manage`, `artifact.edit`,
 
 Agents have **no standing authority**. A run executes with the invoking user's permissions and may only: read artifacts that user can read, create proposals/drafts, write run history. Agents cannot approve, merge, deploy, change permissions, or read outside the project. Approval of agent proposals requires a human reviewer with the matching approve permission.
 
+Phase 4 implementation: an agent run executes as the requesting user (same project membership, same artifact view/edit rules). A role may run an agent only if it is in that agent's allowed roles (project managers may run all); viewers cannot run any. An agent reads only artifacts the requester can view, and its only write is a draft artifact that goes through the normal approval gate. Run history and output are visible to the requester and project managers only. Model registration is limited to organization admins.
+
 ## 7. Cross-team scenarios (checked by tests in later phases)
 
 - Designer submits UI design → reviewer approves → Developer/QA/Security/DevOps can **view** it; none can edit it.

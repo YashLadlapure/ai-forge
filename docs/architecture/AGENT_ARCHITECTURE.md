@@ -1,6 +1,6 @@
 # AI-FORGE — Agent, Orchestrator, Model Router and RAG Architecture
 
-Status: Phase 1 design. Implementation: agents 1–3 in Phase 4, RAG/custom LLM in Phase 5, agents 4–9 in Phase 6.
+Status: Phase 1 design; Phase 4 is built (see PHASE_4_DECISIONS.md for where it differs). Implementation: agents 1–3 in Phase 4, RAG/custom LLM in Phase 5, agents 4–9 in Phase 6.
 
 ## 1. Orchestrator flow (19 steps from spec §4 Pillar 2)
 

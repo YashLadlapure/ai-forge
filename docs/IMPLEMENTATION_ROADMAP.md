@@ -41,3 +41,14 @@ FRONTEND_ARCHITECTURE, MODEL_ROUTER_DESIGN (design in AGENT_ARCHITECTURE for now
 | File upload / document library | Not implemented |
 | Email delivery of notifications | Not implemented |
 | GitHub remote and pull request | Blocked: no remote configured |
+
+## Phase 4 status
+
+| Area | Status |
+|---|---|
+| Provider interface, OpenAI, Ollama, model router, model registry | Completed (OpenAI and Ollama tested with mocked HTTP only) |
+| Agent registry, background execution, history, structured validation | Completed |
+| Requirements, Planning, Architecture agents | Completed (verified with the demo model and scripted providers) |
+| Human approval, feedback, permissions, provenance | Completed |
+| Live OpenAI / Ollama quality verification | Not tested: no API key or local model available |
+| Celery/Redis workers, cost reporting | Not implemented |

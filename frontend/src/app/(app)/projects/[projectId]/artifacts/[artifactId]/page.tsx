@@ -9,10 +9,9 @@ import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, ErrorState,
 import { ApiError, api } from "@/lib/api";
 import { formatDateTime, label } from "@/lib/format";
 import { useProjectId, useProjectMembers } from "@/lib/hooks";
-import type { Artifact, ArtifactRel, CommentT, Diff, PermissionRule, Version } from "@/lib/types";
+import { PROJECT_ROLES, type Artifact, type ArtifactRel, type CommentT, type Diff, type PermissionRule, type Provenance, type Version } from "@/lib/types";
 
 const RELATION_KINDS = ["derived_from", "implements", "verifies", "relates"];
-const ROLES = ["project_manager", "business_analyst", "product_owner", "architect", "developer", "qa_engineer", "devops_engineer", "security_engineer", "stakeholder", "viewer"];
 
 export default function ArtifactDetailPage() {
   const id = useProjectId();
@@ -22,12 +21,13 @@ export default function ArtifactDetailPage() {
   const base = `/projects/${id}/artifacts/${artifactId}`;
   const key = ["artifact", artifactId];
   const refresh = () => {
-    for (const k of ["artifact", "artifact-versions", "artifacts", "workflow", "overview", "approvals", "artifact-rels", "artifact-perms", "artifact-comments"]) qc.invalidateQueries({ queryKey: [k] });
+    for (const k of ["artifact", "artifact-versions", "artifacts", "workflow", "overview", "approvals", "artifact-rels", "artifact-perms", "artifact-comments", "artifact-prov"]) qc.invalidateQueries({ queryKey: [k] });
   };
 
   const q = useQuery({ queryKey: key, queryFn: () => api<Artifact>(base) });
   const versions = useQuery({ queryKey: ["artifact-versions", artifactId], queryFn: () => api<Version[]>(`${base}/versions`) });
   const rels = useQuery({ queryKey: ["artifact-rels", artifactId], queryFn: () => api<ArtifactRel[]>(`${base}/relationships`) });
+  const prov = useQuery({ queryKey: ["artifact-prov", artifactId], queryFn: () => api<Provenance[]>(`${base}/provenance`) });
   const comments = useQuery({ queryKey: ["artifact-comments", artifactId], queryFn: () => api<CommentT[]>(`${base}/comments`) });
 
   const [editing, setEditing] = useState(false);
@@ -155,6 +155,19 @@ export default function ArtifactDetailPage() {
             </div>
           )}
         </Card>
+        {prov.data && prov.data.length > 0 && (
+          <Card>
+            <CardHeader title="AI provenance" />
+            <ul className="divide-y divide-white/60 text-sm">
+              {prov.data.map((p) => (
+                <li key={p.run_id} className="px-5 py-3">
+                  <Link className="font-medium hover:underline" href={`/projects/${id}/agents/${p.run_id}`}>{p.agent_name}</Link>
+                  <p className="text-xs text-slate-500">v{p.version_number} · {p.provider}/{p.model} · {p.prompt_version} · requested by {p.requested_by_name}</p>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
         <Relationships projectId={id} artifactId={artifactId} items={rels.data ?? []} canEdit={art.can_edit} onChange={refresh} />
         <Permissions base={base} artifactId={artifactId} onChange={refresh} />
       </div>
@@ -226,7 +239,7 @@ function Permissions({ base, artifactId, onChange }: { base: string; artifactId:
           <Select aria-label="Rule effect" value={rule.effect} onChange={(e) => setRule({ ...rule, effect: e.target.value as "allow" | "deny" })} className="w-24"><option value="deny">Deny</option><option value="allow">Allow</option></Select>
           <Select aria-label="Rule action" value={rule.action} onChange={(e) => setRule({ ...rule, action: e.target.value as "view" | "edit" })} className="w-24"><option value="view">View</option><option value="edit">Edit</option></Select>
           <Select aria-label="Rule subject" value={`${rule.subject_type}:${rule.subject}`} onChange={(e) => { const [t, ...s] = e.target.value.split(":"); setRule({ ...rule, subject_type: t as "role" | "user", subject: s.join(":") }); }} className="min-w-0 flex-1">
-            <optgroup label="Roles">{ROLES.map((r) => <option key={r} value={`role:${r}`}>{label(r)}</option>)}</optgroup>
+            <optgroup label="Roles">{PROJECT_ROLES.map((r) => <option key={r} value={`role:${r}`}>{label(r)}</option>)}</optgroup>
             <optgroup label="People">{members.data?.map((m) => <option key={m.user_id} value={`user:${m.user_id}`}>{m.display_name}</option>)}</optgroup>
           </Select>
           <Button variant="secondary" onClick={() => setDraft([...rules, rule])}>Add rule</Button>

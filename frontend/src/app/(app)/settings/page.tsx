@@ -6,7 +6,7 @@ import { Button, Card, CardHeader, ErrorState, Field, FormError, Input, PageHead
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime, label } from "@/lib/format";
-import type { AuditEntry, Invite, OrgMember, Page, SessionUser } from "@/lib/types";
+import type { AiModel, AuditEntry, Invite, OrgMember, Page, ProviderInfo, SessionUser } from "@/lib/types";
 
 function Profile() {
   const { user, setUser } = useAuth();
@@ -150,6 +150,71 @@ function Members() {
   );
 }
 
+function AiModels({ isAdmin }: { isAdmin: boolean }) {
+  const qc = useQueryClient();
+  const models = useQuery({ queryKey: ["ai-models"], queryFn: () => api<AiModel[]>("/ai/models") });
+  const providers = useQuery({ queryKey: ["ai-providers"], queryFn: () => api<ProviderInfo[]>("/ai/providers") });
+  const [error, setError] = useState<string | null>(null);
+  const [f, setF] = useState({ provider: "openai", model: "", label: "" });
+  const refresh = () => { setError(null); qc.invalidateQueries({ queryKey: ["ai-models"] }); };
+  const add = useMutation({
+    mutationFn: () => api("/ai/models", { method: "POST", body: { ...f, label: f.label || f.model } }),
+    onSuccess: () => { setF({ ...f, model: "", label: "" }); refresh(); },
+    onError: (e) => setError(e.message),
+  });
+  const patch = useMutation({
+    mutationFn: (v: { id: string; body: Record<string, unknown> }) => api(`/ai/models/${v.id}`, { method: "PATCH", body: v.body }),
+    onSuccess: refresh,
+    onError: (e) => setError(e.message),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api(`/ai/models/${id}`, { method: "DELETE" }),
+    onSuccess: refresh,
+    onError: (e) => setError(e.message),
+  });
+  return (
+    <Card>
+      <CardHeader title="AI models" />
+      <div className="space-y-4 p-5 text-sm">
+        <FormError message={error} />
+        <ul className="space-y-1 text-slate-700">
+          {providers.data?.map((p) => (
+            <li key={p.name}><span className="font-medium">{label(p.name)}</span>: {p.available ? "available" : "not available"} <span className="text-slate-500">— {p.detail}</span></li>
+          ))}
+        </ul>
+        {models.isLoading ? <Spinner /> : models.data!.length === 0 ? <p className="text-slate-600">No models registered. Agents cannot run until one is added.</p> : (
+          <ul className="divide-y divide-white/60">
+            {models.data!.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span>{m.label} <span className="text-xs text-slate-500">{m.provider}/{m.model}{m.is_default && " · default"}{!m.enabled && " · disabled"}</span></span>
+                {isAdmin && (
+                  <span className="flex gap-1">
+                    {!m.is_default && m.enabled && <Button variant="ghost" onClick={() => patch.mutate({ id: m.id, body: { is_default: true } })}>Make default</Button>}
+                    <Button variant="ghost" onClick={() => patch.mutate({ id: m.id, body: { enabled: !m.enabled } })}>{m.enabled ? "Disable" : "Enable"}</Button>
+                    <Button variant="ghost" onClick={() => remove.mutate(m.id)}>Remove</Button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {isAdmin && (
+          <form className="flex flex-wrap items-end gap-2 border-t border-white/60 pt-4" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
+            <Field label="Provider" htmlFor="ai-provider">
+              <Select id="ai-provider" value={f.provider} onChange={(e) => setF({ ...f, provider: e.target.value })} className="w-36">
+                {providers.data?.map((p) => <option key={p.name} value={p.name}>{label(p.name)}</option>)}
+              </Select>
+            </Field>
+            <Field label="Model name" htmlFor="ai-model"><Input id="ai-model" required value={f.model} onChange={(e) => setF({ ...f, model: e.target.value })} placeholder="e.g. gpt-4o or llama3.1:8b" className="w-64" /></Field>
+            <Field label="Label" htmlFor="ai-label"><Input id="ai-label" value={f.label} onChange={(e) => setF({ ...f, label: e.target.value })} className="w-48" /></Field>
+            <Button type="submit" loading={add.isPending}>Register model</Button>
+          </form>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 function Audit() {
   const [page, setPage] = useState(1);
   const q = useQuery({
@@ -201,6 +266,7 @@ export default function SettingsPage() {
       <PageHeader title="Settings" />
       <div className="space-y-6">
         <Profile />
+        <AiModels isAdmin={isAdmin} />
         {isAdmin ? (
           <>
             <Members />

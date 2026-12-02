@@ -60,3 +60,13 @@ No email provider is configured yet. In development the reset token is written t
 - Slow or hanging connections to `localhost` on Windows: use `127.0.0.1` in the database URL.
 - Browser shows a CORS error: the frontend must be on `http://localhost:3000` (see `AIFORGE_CORS_ORIGINS`).
 - Port already in use: stop the other process or pass another `--port` / `-p`.
+
+## Using the AI agents (Phase 4)
+
+Agents need at least one registered model. In the app, open **Settings > AI models** as an organization admin.
+
+- **Try it with no key:** register provider `demo`, model `demo-1`. It returns template text so you can see the whole flow; it is not real analysis and is disabled in production.
+- **OpenAI:** set `AIFORGE_OPENAI_API_KEY` in `.env` (backend only), restart the API, then register provider `openai` with a model name your key can use.
+- **Ollama:** install Ollama, pull a model (for example `ollama pull llama3.1:8b`), keep `AIFORGE_OLLAMA_BASE_URL` at `http://localhost:11434`, then register provider `ollama` with the exact model tag.
+
+Then open a project, go to **AI Agents**, run an agent, and approve the draft it creates under **Approvals**. Runs execute inside the API process, so restarting the API marks unfinished runs as failed.

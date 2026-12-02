@@ -1,6 +1,20 @@
 # Changelog
 
-## [Unreleased] — Phase 3: Project Workspace and Adaptive SDLC
+## [Unreleased] — Phase 4: AI Agent Framework and Model Integrations
+### Added
+- Common provider interface with OpenAI, Ollama and an offline demo provider; central model router with retry, fallback and a per-call record (provider, model, tokens, latency, status).
+- Organization model registry (admin-managed), provider availability endpoint, keys kept in backend settings only.
+- Agent registry and background run execution with status, history, cancel and restart cleanup.
+- Structured output validation with one corrective retry; invalid output fails the run instead of being repaired.
+- Requirements Engineering, Planning and Estimation, and Architecture and Design agents. Output becomes a draft artifact submitted to the existing approval gate; reviewer comments feed re-runs.
+- Per-agent role permissions, runs limited to the requester's own access, prompt-injection delimiters, model provenance on artifacts.
+- Migration 0003, 26 new backend tests (70 total), AI Agents, run detail and AI model settings screens.
+### Fixed
+- CORS now allows PUT (artifact access rules could not be saved from the browser).
+### Not implemented
+- Celery/Redis workers (runs use an in-process worker thread), cost figures, creating work items from an approved plan, agents 4-9, RAG, custom model.
+
+## Phase 3: Project Workspace and Adaptive SDLC
 ### Added
 - Work items (requirements, epics, stories, tasks, subtasks, bugs) with hierarchy rules, priorities, assignees, story points, labels, due dates, links with dependency-cycle checks, comments and a ranked backlog.
 - Sprints (plan, start, complete, carry over unfinished items), milestones, Kanban board with drag and drop.
