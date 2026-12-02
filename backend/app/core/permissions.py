@@ -1,7 +1,7 @@
 """Role -> permission catalog (see docs/product/PERMISSIONS.md).
 
-Phase 2 implements organization roles and the project-level subset needed for projects and
-membership. Artifact-level overrides and the remaining verbs arrive in Phase 3 (ADR-008).
+Organization roles, project roles and the work/artifact/workflow verbs. Artifact-level
+overrides are stored in `artifact_permissions` and applied by services.artifacts (ADR-008).
 """
 
 from collections.abc import Iterable
@@ -15,6 +15,11 @@ class Perm(StrEnum):
     PROJECT_VIEW = "project.view"
     PROJECT_EDIT = "project.edit"
     PROJECT_MANAGE_MEMBERS = "project.manage_members"
+    WORK_EDIT = "work.edit"
+    SPRINT_MANAGE = "sprint.manage"
+    WORKFLOW_MANAGE = "workflow.manage"
+    ARTIFACT_EDIT = "artifact.edit"
+    ARTIFACT_APPROVE = "artifact.approve"
 
 
 ORG_ROLES = ("org_admin", "org_member")
@@ -36,10 +41,18 @@ ORG_ROLE_PERMS: dict[str, frozenset[Perm]] = {
     "org_member": frozenset({Perm.PROJECT_CREATE}),
 }
 
-_PM = frozenset({Perm.PROJECT_VIEW, Perm.PROJECT_EDIT, Perm.PROJECT_MANAGE_MEMBERS})
 _VIEW = frozenset({Perm.PROJECT_VIEW})
+_CONTRIBUTOR = _VIEW | {Perm.WORK_EDIT, Perm.ARTIFACT_EDIT}
+_PM = _CONTRIBUTOR | {
+    Perm.PROJECT_EDIT,
+    Perm.PROJECT_MANAGE_MEMBERS,
+    Perm.SPRINT_MANAGE,
+    Perm.WORKFLOW_MANAGE,
+    Perm.ARTIFACT_APPROVE,
+}
 PROJECT_ROLE_PERMS: dict[str, frozenset[Perm]] = {
-    role: (_PM if role == "project_manager" else _VIEW) for role in PROJECT_ROLES
+    role: (_PM if role == "project_manager" else _VIEW if role == "viewer" else _CONTRIBUTOR)
+    for role in PROJECT_ROLES
 }
 
 

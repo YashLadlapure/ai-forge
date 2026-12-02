@@ -9,12 +9,29 @@ from app.models.identity import (
     User,
 )
 from app.models.project import Project, ProjectMember
+from app.models.sdlc import (
+    ApprovalRequest,
+    Artifact,
+    ArtifactPermission,
+    ArtifactRelationship,
+    ArtifactVersion,
+    WorkflowEvent,
+    WorkflowStage,
+)
+from app.models.workspace import Comment, Milestone, Sprint, WorkItem, WorkItemLink
 
 __all__ = [
     "ActivityLog",
+    "ApprovalRequest",
+    "Artifact",
+    "ArtifactPermission",
+    "ArtifactRelationship",
+    "ArtifactVersion",
     "AuditLog",
     "Base",
+    "Comment",
     "Invitation",
+    "Milestone",
     "Notification",
     "Organization",
     "OrganizationMember",
@@ -22,5 +39,10 @@ __all__ = [
     "Project",
     "ProjectMember",
     "RefreshToken",
+    "Sprint",
     "User",
+    "WorkItem",
+    "WorkItemLink",
+    "WorkflowEvent",
+    "WorkflowStage",
 ]

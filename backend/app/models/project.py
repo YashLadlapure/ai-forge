@@ -10,7 +10,6 @@ from app.models.base import Base, JSONType, TimestampMixin, UUIDMixin
 
 PROJECT_STATUSES = ("planning", "active", "on_hold", "completed", "archived")
 PROJECT_HEALTH = ("unknown", "on_track", "at_risk", "off_track")
-# Methodology templates (tables, stages, gates) arrive in Phase 3; Phase 2 stores the selected key.
 METHODOLOGIES = (
     "agile_scrum",
     "waterfall",
@@ -41,6 +40,8 @@ class Project(Base, UUIDMixin, TimestampMixin):
     target_date: Mapped[date | None] = mapped_column(Date)
     created_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)
     row_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
+    # Last issued work item number; incremented atomically so KEY-n numbers never repeat.
+    item_counter: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 

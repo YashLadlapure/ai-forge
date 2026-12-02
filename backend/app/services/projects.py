@@ -144,6 +144,9 @@ def create(ctx: AuthContext, body: ProjectCreate) -> ProjectOut:
                 entity_type="project",
                 entity_id=project.id,
             )
+    from app.services.workflow import ensure_stages  # local import: workflow depends on this module
+
+    ensure_stages(s, project)
     record_audit(
         s,
         org_id=ctx.org_id,
