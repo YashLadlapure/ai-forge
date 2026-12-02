@@ -89,7 +89,7 @@ erDiagram
 | Phase | Tables |
 |---|---|
 | 2 | organizations, users, organization_members, roles/permissions, refresh/reset tokens, invitations, projects, project_members, audit_logs, activity_logs, notifications |
-| 3 | methodologies, workflow_*, requirements, epics, user_stories, tasks, subtasks, sprints, dependencies, comments, milestones, artifacts*, documents, jobs |
+| 3 (built, migration 0002) | work_items (all item types), work_item_links, comments, sprints, milestones, workflow_stages, workflow_events, artifacts, artifact_versions, artifact_relationships, artifact_permissions, approval_requests; `projects.item_counter`. Methodology templates live in code. Not built: documents (uploads), jobs. |
 | 4 | agent_*, model_*, approval_* (approval engine may start in 3 for gates) |
 | 5 | document_chunks, ML/model registry additions |
 | 6 | test_*, defects, security_findings, ml_* |

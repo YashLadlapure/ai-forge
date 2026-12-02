@@ -30,3 +30,14 @@ Progress is gated by deliverables, tests and acceptance criteria — not dates. 
 
 ## Docs deferred to later phases (listed in master spec §20)
 FRONTEND_ARCHITECTURE, MODEL_ROUTER_DESIGN (design in AGENT_ARCHITECTURE for now), CUSTOM_LLM_TRAINING, DATASET_DOCUMENTATION, RAG_ARCHITECTURE (in AGENT_ARCHITECTURE for now), ML_MODEL_DESIGN, GITHUB_INTEGRATION, DEPLOYMENT_GUIDE — created when implemented so they describe reality.
+
+## Phase 3 status
+
+| Area | Status |
+|---|---|
+| Work items, backlog, board, sprints, milestones | Completed |
+| Methodology templates, workflow, readiness, handoff | Completed |
+| Artifacts, versions, diff, relationships, permissions, approvals | Completed |
+| File upload / document library | Not implemented |
+| Email delivery of notifications | Not implemented |
+| GitHub remote and pull request | Blocked: no remote configured |

@@ -57,7 +57,9 @@ Default policy (from master spec §7.2):
 
 ## 4. Artifact-level overrides
 
-`artifact_permissions` (Phase 3): per-artifact grant/deny for a user or role, e.g. restrict a security finding to security + PM. Deny wins. Project-level checks run first, then artifact overrides.
+`artifact_permissions` (built in Phase 3): per-artifact rules for a user or role on two actions, `view` and `edit`. A deny always wins. If any allow rule exists for an action, only the listed users and roles get it. Project managers and the artifact owner are never locked out. An artifact a user may not view returns 404 and is hidden from relationship lists. Project-level checks run first, then the overrides.
+
+Phase 3 verbs: `work.edit`, `sprint.manage`, `workflow.manage`, `artifact.edit`, `artifact.approve`. The project manager has all; other non-viewer roles have `work.edit` and `artifact.edit`; viewers have view only. Approval rules: rejection and request-revision need comments, and a user cannot approve their own submission when another project manager exists.
 
 ## 5. Organization-level matrix
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Bell, FolderKanban, LayoutDashboard, LogOut, Menu, Settings, X } from "lucide-react";
+import { Bell, CheckSquare, FolderKanban, LayoutDashboard, LogOut, Menu, Settings, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,11 +10,12 @@ import { useAuth } from "@/lib/auth";
 import type { Dashboard } from "@/lib/types";
 import { cx } from "./ui";
 
-// Only screens that exist are listed. Approval Center, AI Agents, Analytics, My Tasks and Team
+// Only screens that exist are listed. AI Agents, Analytics, My Tasks and Team
 // are added in the phases that build them.
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/projects", label: "Projects", icon: FolderKanban },
+  { href: "/approvals", label: "Approvals", icon: CheckSquare },
   { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

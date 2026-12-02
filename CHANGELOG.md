@@ -1,6 +1,17 @@
 # Changelog
 
-## [Unreleased] — Phase 2: Core Platform and Management Dashboard
+## [Unreleased] — Phase 3: Project Workspace and Adaptive SDLC
+### Added
+- Work items (requirements, epics, stories, tasks, subtasks, bugs) with hierarchy rules, priorities, assignees, story points, labels, due dates, links with dependency-cycle checks, comments and a ranked backlog.
+- Sprints (plan, start, complete, carry over unfinished items), milestones, Kanban board with drag and drop.
+- Seven methodology templates (Agile/Scrum, Waterfall, Iterative, Incremental, V-Model, Spiral, Hybrid) with per-project phases, exit criteria, readiness checks, start/complete/reopen transitions, handoff notifications and history.
+- Versioned artifacts with immutable versions, diff, relationships, per-artifact view/edit rules, comments, and approval gates (approve, reject, request changes) with stale-version protection.
+- Project overview aggregates; Approvals, Workflow, Artifacts, Backlog, Board, Sprints and Requirements screens.
+- Migration 0002 and 16 new backend tests (44 total, SQLite and PostgreSQL). See docs/architecture/PHASE_3_DECISIONS.md.
+### Not implemented
+- File upload and document library (artifacts hold text or Markdown), email delivery, rendered Markdown, agents and GitHub (later phases).
+
+## Phase 2: Core Platform and Management Dashboard
 ### Added
 - Backend (FastAPI, SQLAlchemy, Alembic): registration, login, rotating refresh tokens, account lockout, password reset tokens, rate limiting, security headers, structured logging, consistent error shape.
 - Organizations with admin/member roles, invitations, member management, per-organization data isolation.

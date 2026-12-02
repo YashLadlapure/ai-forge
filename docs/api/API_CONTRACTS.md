@@ -37,18 +37,46 @@ Status: Phase 1 design contract. Endpoints are implemented per phase; FastAPI wi
 | GET | /notifications; POST /notifications/{id}/read, /notifications/read-all | Notifications |
 | GET | /org/audit-logs | Admin audit log |
 
-### Planning & workspace (Phase 3)
-`/projects/{pid}/requirements`, `/epics`, `/stories`, `/tasks` (+ `/tasks/{id}/subtasks`, `/comments`, `/dependencies`), `/sprints` (+ `/sprints/{id}/start|complete|items`), `/backlog` (rank), `/board`, `/milestones` — standard CRUD + list filters.
-`/methodologies` (templates), `/projects/{pid}/workflow` (GET/PATCH), `/workflow/stages/{id}/transition` (POST), `/workflow/readiness` (GET), `/workflow/history`.
-`/projects/{pid}/artifacts` (list/filter by type, phase, status), `/artifacts/{id}`, `/artifacts/{id}/versions`, `/artifacts/{id}/versions/{n}`, `/artifacts/{id}/diff?from=&to=`, `/artifacts/{id}/revisions` (POST create revision), `/artifacts/{id}/submit` (POST), `/artifacts/{id}/relationships`, `/artifacts/{id}/impact` (GET), `/projects/{pid}/documents` (upload multipart, list, download).
+### Planning & workspace (Phase 3, implemented)
+Work items are one resource: requirements, epics, stories, tasks, subtasks and bugs share `/work-items` and are told apart by `type`. Parent rules: subtask under story/task/bug; story under epic; task/bug under epic or story; requirement and epic are top level.
 
-### Approvals (Phase 3 gates; full in Phase 4)
-| GET | /approvals?status=&assigned_to=me&project= | Queue |
-| GET | /approvals/{id} | Detail with original, proposed, diff, rationale, evidence, affected, provenance |
-| POST | /approvals/{id}/approve | `{ "comments": "…" }` → applies transactionally; 409 if stale |
-| POST | /approvals/{id}/edit-approve | `{ "edited_content": {…}, "comments": "…" }` |
-| POST | /approvals/{id}/reject | `{ "comments": "…" }` required |
-| POST | /approvals/{id}/request-revision | `{ "comments": "…" }` |
+| Method | Path | Notes |
+|---|---|---|
+| GET/POST | /projects/{pid}/work-items | Filters: type, status, assignee_id, sprint_id, parent_id, milestone_id, q, backlog, sort, page, page_size |
+| GET/PATCH/DELETE | /projects/{pid}/work-items/{id} | PATCH needs `row_version` (409 `stale_version`); `clear: [field]` unsets optional fields |
+| POST | /projects/{pid}/work-items/{id}/move | Reorder by rank (`before_id`/`after_id`) and/or change status |
+| GET/POST/DELETE | /projects/{pid}/work-items/{id}/links[/{lid}] | `blocks`, `relates`, `duplicates`; cycles in `blocks` are rejected |
+| GET/POST | /projects/{pid}/work-items/{id}/comments | |
+| GET | /projects/{pid}/board?sprint_id= | Columns come from the methodology template |
+| GET/POST/PATCH | /projects/{pid}/sprints[/{id}] | Plus POST `/start`, `/complete`, `/items`, `/items/remove` |
+| GET/POST/PATCH | /projects/{pid}/milestones[/{id}] | |
+| GET | /projects/{pid}/overview | Work, sprint, milestone, artifact and approval aggregates |
+
+### Workflow and artifacts (Phase 3, implemented)
+| Method | Path | Notes |
+|---|---|---|
+| GET | /projects/{pid}/workflow | Stages with readiness checklist and methodology columns |
+| POST | /projects/{pid}/workflow/stages/{sid}/transition | `{ "action": "start|complete|reopen", "note" }`; 422 `not_ready` lists unmet criteria |
+| GET | /projects/{pid}/workflow/history | Transition log |
+| GET/POST | /projects/{pid}/artifacts | List filters: type, status, stage_key, q |
+| GET/PATCH/DELETE | /projects/{pid}/artifacts/{id} | DELETE archives |
+| POST | /projects/{pid}/artifacts/{id}/revisions | `{ base_version, content, change_note }`; 409 if `base_version` is stale |
+| GET | /projects/{pid}/artifacts/{id}/versions[/{n}] | Immutable versions |
+| GET | /projects/{pid}/artifacts/{id}/diff?from=&to= | Unified text diff |
+| POST | /projects/{pid}/artifacts/{id}/submit | Requests approval of the current version |
+| GET/POST/DELETE | /projects/{pid}/artifacts/{id}/relationships[/{rid}] | `derived_from`, `implements`, `verifies`, `relates` |
+| GET/PUT | /projects/{pid}/artifacts/{id}/permissions | Owner and project managers only; PUT replaces the rule list |
+| GET/POST | /projects/{pid}/artifacts/{id}/comments | |
+
+### Approvals (Phase 3 gates implemented; agent proposals in Phase 4)
+| Method | Path | Notes |
+|---|---|---|
+| GET | /approvals?status=&project_id= | Queue, limited to artifacts the caller can view |
+| GET | /approvals/{id} | Detail |
+| POST | /approvals/{id}/approve | `{ "comments" }` optional; 409 if the version is superseded |
+| POST | /approvals/{id}/reject | `comments` required |
+| POST | /approvals/{id}/request-revision | `comments` required |
+| POST | /approvals/{id}/edit-approve | Phase 4, agent proposals only |
 
 ### AI (Phase 4+)
 | GET | /agents | Registry (definitions, availability) |

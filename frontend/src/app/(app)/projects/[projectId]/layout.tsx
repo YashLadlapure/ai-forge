@@ -6,9 +6,14 @@ import { ErrorState, HealthBadge, Spinner, StatusBadge, cx } from "@/components/
 import { methodologyLabel } from "@/lib/format";
 import { useProject, useProjectId } from "@/lib/hooks";
 
-// Only sections that exist are shown; the rest of the workspace is added in later phases.
 const TABS = [
   { href: "", label: "Overview" },
+  { href: "/backlog", label: "Backlog" },
+  { href: "/board", label: "Board" },
+  { href: "/sprints", label: "Sprints & Milestones" },
+  { href: "/requirements", label: "Requirements" },
+  { href: "/workflow", label: "Workflow" },
+  { href: "/artifacts", label: "Artifacts" },
   { href: "/objectives", label: "Objectives & Scope" },
   { href: "/members", label: "Members" },
   { href: "/activity", label: "Activity" },

@@ -139,3 +139,215 @@ export const PROJECT_ROLES = [
   "data_ml_engineer",
   "viewer",
 ] as const;
+
+export const ITEM_TYPES = ["requirement", "epic", "story", "task", "subtask", "bug"] as const;
+export const PRIORITIES = ["low", "medium", "high", "critical"] as const;
+export const REQUIREMENT_KINDS = ["business", "functional", "non_functional"] as const;
+export const REQUIREMENT_STATUSES = ["proposed", "approved", "implemented", "rejected"] as const;
+export const ARTIFACT_TYPES = [
+  "vision",
+  "prd",
+  "srs",
+  "architecture",
+  "design",
+  "test_plan",
+  "test_report",
+  "risk_register",
+  "release_plan",
+  "retrospective",
+  "other",
+] as const;
+
+export interface WorkItem {
+  id: string;
+  key: string;
+  number: number;
+  type: string;
+  title: string;
+  description: string;
+  acceptance_criteria: string;
+  requirement_kind: string | null;
+  parent_id: string | null;
+  parent_key: string | null;
+  status: string;
+  priority: string;
+  assignee_id: string | null;
+  assignee_name: string | null;
+  reporter_id: string;
+  reporter_name: string | null;
+  story_points: number | null;
+  sprint_id: string | null;
+  milestone_id: string | null;
+  due_date: string | null;
+  labels: string[];
+  rank: number;
+  row_version: number;
+  blocked_by_open: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Link {
+  id: string;
+  kind: string;
+  direction: "outgoing" | "incoming";
+  other_id: string;
+  other_key: string;
+  other_title: string;
+  other_status: string;
+}
+
+export interface CommentT {
+  id: string;
+  author_id: string;
+  author_name: string;
+  body: string;
+  created_at: string;
+}
+
+export interface Sprint {
+  id: string;
+  name: string;
+  goal: string;
+  status: "planned" | "active" | "completed";
+  start_date: string | null;
+  end_date: string | null;
+  item_count: number;
+  done_count: number;
+  points_total: number;
+  points_done: number;
+}
+
+export interface Milestone {
+  id: string;
+  name: string;
+  description: string;
+  due_date: string;
+  status: "open" | "reached" | "missed";
+  is_overdue: boolean;
+  item_count: number;
+  done_count: number;
+}
+
+export interface Board {
+  columns: { key: string; name: string; items: WorkItem[] }[];
+  sprint_id: string | null;
+  sprint_name: string | null;
+  uses_sprints: boolean;
+}
+
+export interface Stage {
+  id: string;
+  key: string;
+  name: string;
+  position: number;
+  status: "pending" | "active" | "completed";
+  owner_roles: string[];
+  required_artifact_types: string[];
+  approval_required: boolean;
+  readiness: { label: string; met: boolean; detail: string }[];
+  ready: boolean;
+}
+
+export interface Workflow {
+  methodology: string;
+  uses_sprints: boolean;
+  columns: { key: string; name: string }[];
+  stages: Stage[];
+  can_manage: boolean;
+}
+
+export interface WorkflowEvent {
+  id: string;
+  stage_key: string;
+  stage_name: string;
+  actor_name: string;
+  from_status: string;
+  to_status: string;
+  note: string;
+  created_at: string;
+}
+
+export interface Artifact {
+  id: string;
+  type: string;
+  title: string;
+  stage_key: string | null;
+  status: "draft" | "in_review" | "approved" | "rejected" | "archived";
+  owner_id: string;
+  owner_name: string;
+  current_version: number;
+  approved_version: number | null;
+  row_version: number;
+  updated_at: string;
+  created_at: string;
+  can_edit: boolean;
+  content: string | null;
+}
+
+export interface Version {
+  number: number;
+  change_note: string;
+  author_name: string;
+  created_at: string;
+  content: string | null;
+}
+
+export interface Diff {
+  from_version: number;
+  to_version: number;
+  diff: string;
+  added: number;
+  removed: number;
+}
+
+export interface ArtifactRel {
+  id: string;
+  kind: string;
+  direction: "outgoing" | "incoming";
+  other_id: string;
+  other_title: string;
+  other_type: string;
+  other_status: string;
+}
+
+export interface PermissionRule {
+  subject_type: "user" | "role";
+  subject: string;
+  action: "view" | "edit";
+  effect: "allow" | "deny";
+}
+
+export interface Approval {
+  id: string;
+  project_id: string;
+  project_key: string;
+  artifact_id: string;
+  artifact_title: string;
+  artifact_type: string;
+  version_number: number;
+  status: "pending" | "approved" | "rejected" | "revision_requested";
+  requested_by_name: string;
+  decided_by_name: string | null;
+  decided_at: string | null;
+  comments: string;
+  created_at: string;
+  is_current: boolean;
+}
+
+export interface Overview {
+  work_by_status: Record<string, number>;
+  work_by_type: Record<string, number>;
+  open_items: number;
+  done_items: number;
+  unassigned_open: number;
+  blocked_items: number;
+  overdue_items: number;
+  workload: { user_id: string; name: string; open: number; done: number }[];
+  active_sprint: Sprint | null;
+  milestones: Milestone[];
+  artifacts_by_status: Record<string, number>;
+  pending_approvals: number;
+  current_stage: string | null;
+  stage_ready: boolean;
+}

@@ -4,8 +4,8 @@ AI-powered end-to-end SDLC automation and project management platform: one organ
 
 ## Status
 
-**Phase 2 — Core Platform and Management Dashboard** (in review): sign-in, organizations, roles, projects, dashboard, notifications and audit log, backed by PostgreSQL.
-Agents, SDLC artifacts and workflows arrive in later phases. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) for the eight-phase plan and current status.
+**Phase 3 — Project workspace and adaptive SDLC** (in review): backlog, board, sprints, milestones, requirements, methodology-specific workflows with exit criteria, versioned artifacts and approval gates, on top of the Phase 2 platform (sign-in, organizations, roles, projects, dashboard, audit log).
+Agents and integrations arrive in later phases. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) for the eight-phase plan and current status.
 
 ## Documentation index
 

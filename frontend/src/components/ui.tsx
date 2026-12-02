@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertCircle, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
-import { forwardRef } from "react";
+import { AlertCircle, ChevronLeft, ChevronRight, Loader2, X } from "lucide-react";
+import { forwardRef, useEffect } from "react";
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
 import type { ProjectHealth, ProjectStatus } from "@/lib/types";
 
@@ -257,3 +257,47 @@ export function ConfirmDialog({
 }
 
 export { cx };
+
+export function Modal({
+  open,
+  title,
+  onClose,
+  children,
+  wide,
+}: {
+  open: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+  if (!open) return null;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/30 p-4 backdrop-blur-sm"
+      role="presentation"
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        className={cx("glass-strong my-8 w-full rounded-3xl p-6", wide ? "max-w-2xl" : "max-w-lg")}
+      >
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+          <button onClick={onClose} aria-label="Close" className="rounded-full p-1 text-slate-600 hover:bg-white/60">
+            <X className="size-5" aria-hidden />
+          </button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
