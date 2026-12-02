@@ -42,7 +42,7 @@ cd C:\dev\ai-forge\backend
 .\.venv\Scripts\ruff.exe check app tests
 .\.venv\Scripts\mypy.exe
 ```
-To run the same tests against PostgreSQL: `$env:AIFORGE_TEST_DB_URL="postgresql+psycopg://aiforge:change-me@localhost:5432/aiforge_test"` (create that database first), then run pytest.
+To run the same tests against PostgreSQL: `$env:AIFORGE_TEST_DB_URL="postgresql+psycopg://aiforge:change-me@127.0.0.1:5432/aiforge_test"` (create that database first; adjust the port if you changed `AIFORGE_DB_PORT`), then run pytest.
 
 ```powershell
 cd C:\dev\ai-forge\frontend
@@ -56,5 +56,7 @@ No email provider is configured yet. In development the reset token is written t
 ## Troubleshooting
 - `ModuleNotFoundError`: you are using the wrong Python. Always call `.\.venv\Scripts\python.exe`.
 - `connection refused` on port 5432: the database container is not running (step 1).
+- `ports are not available` or `port is already allocated` for 5432: another PostgreSQL is using it. Set `AIFORGE_DB_PORT` (for example `55432`) before `docker compose up -d postgres redis`, and use that port in `AIFORGE_DB_URL`.
+- Slow or hanging connections to `localhost` on Windows: use `127.0.0.1` in the database URL.
 - Browser shows a CORS error: the frontend must be on `http://localhost:3000` (see `AIFORGE_CORS_ORIGINS`).
 - Port already in use: stop the other process or pass another `--port` / `-p`.

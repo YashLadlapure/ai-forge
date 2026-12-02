@@ -7,7 +7,7 @@
 - Projects with ten project roles, membership, listing/search/filter/sort/pagination, objectives and scope, optimistic concurrency, archive.
 - Organization dashboard (KPIs, health table, recent activity), notifications, per-project activity history, append-only audit log.
 - Frontend (Next.js, Tailwind, TanStack Query): sign-in/register/reset pages, app shell, dashboard, project list/create, project workspace (overview, objectives and scope, members, activity), notifications, settings (profile, members, invitations, audit log).
-- Backend test suite (28 tests), lint and type-check configuration, Docker Compose for PostgreSQL and Redis, getting-started guide, Phase 2 decision records.
+- Backend test suite (28 tests, passing on SQLite and PostgreSQL 16), lint and type-check configuration, Docker Compose for PostgreSQL and Redis, getting-started guide, Phase 2 decision records.
 ### Not implemented
 - Email delivery (reset and invitation tokens are shown or logged instead), GitHub remote, SDLC artifacts, agents, workflows (later phases).
 

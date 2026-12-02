@@ -1,7 +1,7 @@
 """Test fixtures.
 
 Fast unit/API tests run on in-memory SQLite. Set AIFORGE_TEST_DB_URL to a PostgreSQL URL to run
-the same suite against PostgreSQL (the target database); tables are created and dropped per test.
+the same suite against PostgreSQL (the target database); tables are created once per run and emptied after each test.
 """
 
 import os
@@ -10,6 +10,7 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 os.environ.setdefault("AIFORGE_ENV", "test")
@@ -22,12 +23,21 @@ from app.models import Base  # noqa: E402
 PASSWORD = "correct-horse-battery"
 
 
-@pytest.fixture
-def client() -> Iterator[TestClient]:
+@pytest.fixture(scope="session")
+def engine() -> Iterator[Engine]:
+    # One engine (and connection pool) for the whole run: opening a new PostgreSQL connection for
+    # every test is slow and unreliable through Docker Desktop's port proxy on Windows.
     url = os.environ.get("AIFORGE_TEST_DB_URL", "sqlite+pysqlite:///:memory:")
-    engine = make_engine(url)
-    Base.metadata.drop_all(engine)
-    Base.metadata.create_all(engine)
+    eng = make_engine(url)
+    Base.metadata.drop_all(eng)
+    Base.metadata.create_all(eng)
+    yield eng
+    Base.metadata.drop_all(eng)
+    eng.dispose()
+
+
+@pytest.fixture
+def client(engine: Engine) -> Iterator[TestClient]:
     factory = sessionmaker(engine, expire_on_commit=False)
 
     def override() -> Iterator[Session]:
@@ -39,8 +49,10 @@ def client() -> Iterator[TestClient]:
     reset_rate_limits()
     with TestClient(app, base_url="http://localhost") as c:
         yield c
-    Base.metadata.drop_all(engine)
-    engine.dispose()
+    # Clearing rows is far cheaper than dropping and recreating tables on every test.
+    with engine.begin() as conn:
+        for table in reversed(Base.metadata.sorted_tables):
+            conn.execute(table.delete())
 
 
 class Account:
