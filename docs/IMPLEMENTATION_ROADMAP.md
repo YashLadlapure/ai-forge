@@ -1,0 +1,32 @@
+# AI-FORGE — Implementation Roadmap and Status
+
+Progress is gated by deliverables, tests and acceptance criteria — not dates. Phase N+1 starts only after the owner approves Phase N.
+
+| Phase | Branch | Scope (summary) | Status |
+|---|---|---|---|
+| 1 | feature/phase-01-foundation | Product, requirements, wireframes, architecture, DB/API design, standards | **Documentation complete — awaiting owner review** |
+| 2 | feature/phase-02-core-platform | App shell, auth, orgs, roles, projects, dashboard, notifications, audit | Not started |
+| 3 | feature/phase-03-sdlc-workspace | Requirements→tasks, Kanban, sprints, methodologies, artifacts, versioning, handoff | Not started |
+| 4 | feature/phase-04-agent-framework | Provider interface, router, OpenAI, Ollama, orchestrator, agents 1–3, approvals | Not started |
+| 5 | feature/phase-05-custom-llm-rag | Dataset prep, LoRA/QLoRA, evaluation, inference, RAG | Not started (needs GPU/model decision D2) |
+| 6 | feature/phase-06-advanced-agents-ml | Agents 4–9, ML models, change impact | Not started |
+| 7 | feature/phase-07-quality-security | Test completion, scanning, GitHub integration, CI/CD | Not started |
+| 8 | feature/phase-08-analytics-release | Analytics, deployment, docs, final validation | Not started |
+
+## Phase 1 acceptance criteria status
+
+| Criterion | Status |
+|---|---|
+| PRD, functional spec, NFRs | Completed (docs/product) |
+| Roles and permission matrix | Completed (PERMISSIONS.md) |
+| Wireframes for all required screens + navigation + interactions | Completed (WIREFRAMES.md) |
+| System, agent, workflow, approval, handoff, impact architecture | Completed |
+| DB design + ER diagram | Completed (logical; no migrations by design) |
+| API contracts | Completed (design; OpenAPI generated in Phase 2+) |
+| Security architecture | Completed (design only; nothing implemented) |
+| Repo structure, dev guidelines, testing strategy, env conventions | Completed |
+| GitHub remote connected, branch protection, PR | **Not done — blocked: no GitHub repository/auth provided** |
+| Automated validation | Not applicable (no code); docs link/consistency check run manually |
+
+## Docs deferred to later phases (listed in master spec §20)
+FRONTEND_ARCHITECTURE, MODEL_ROUTER_DESIGN (design in AGENT_ARCHITECTURE for now), CUSTOM_LLM_TRAINING, DATASET_DOCUMENTATION, RAG_ARCHITECTURE (in AGENT_ARCHITECTURE for now), ML_MODEL_DESIGN, GITHUB_INTEGRATION, DEPLOYMENT_GUIDE — created when implemented so they describe reality.
