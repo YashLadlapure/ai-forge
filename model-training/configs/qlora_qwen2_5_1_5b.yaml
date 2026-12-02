@@ -1,0 +1,28 @@
+# QLoRA fine-tune of a small instruct model on the prepared SDLC splits.
+# Sized for a laptop GPU with about 6 GB of VRAM. Not yet run on real hardware.
+base_model: Qwen/Qwen2.5-1.5B-Instruct   # Apache-2.0: confirm on the model card before downloading
+train_file: datasets/prepared/train.jsonl
+validation_file: datasets/prepared/validation.jsonl
+output_dir: artifacts/sdlc-qwen-1.5b-lora   # git-ignored; keep adapters outside Git history
+
+quantization:
+  load_in_4bit: true
+  quant_type: nf4
+  compute_dtype: float16     # RTX 40-series supports bfloat16 too; float16 is the safe default
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+training:
+  epochs: 3
+  per_device_batch_size: 1
+  gradient_accumulation_steps: 16
+  learning_rate: 0.0002
+  max_seq_length: 1024
+  warmup_ratio: 0.03
+  gradient_checkpointing: true
+  seed: 42
+  logging_steps: 10

@@ -47,3 +47,7 @@ Thumbs.db
 .impeccable/
 frontend/AGENTS.md
 frontend/CLAUDE.md
+
+# Small hand-written sample used only by tests and smoke runs
+!model-training/datasets/sample/
+!model-training/datasets/sample/*.jsonl

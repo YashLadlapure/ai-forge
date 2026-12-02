@@ -1,0 +1,10 @@
+# Only needed to fine-tune. The platform itself does not import any of this.
+torch
+transformers
+peft
+trl
+datasets
+bitsandbytes
+accelerate
+pyyaml
+httpx
