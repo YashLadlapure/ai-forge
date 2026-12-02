@@ -52,3 +52,18 @@ FRONTEND_ARCHITECTURE, MODEL_ROUTER_DESIGN (design in AGENT_ARCHITECTURE for now
 | Human approval, feedback, permissions, provenance | Completed |
 | Live OpenAI / Ollama quality verification | Not tested: no API key or local model available |
 | Celery/Redis workers, cost reporting | Not implemented |
+
+## Phase 5 status
+
+| Area | Status |
+|---|---|
+| Chunking, embeddings, pgvector search, project-scoped retrieval, access filtering | Completed (tested on SQLite and PostgreSQL with pgvector) |
+| Document import (txt, md, pdf, docx) and project memory screen | Completed |
+| Retrieval evaluation (recall@k, MRR) | Completed (mechanism tested; no real-world quality figures yet) |
+| Project memory in agent runs, with sources recorded | Completed |
+| Custom provider and fine-tuned model version registry | Completed (mocked HTTP only) |
+| Dataset pipeline, license check, scrubbing, de-duplication, splits, metrics | Completed (tested on a 12-record hand-written sample) |
+| QLoRA training script | Partial: written, never run on a GPU |
+| Training a model and comparing it with the base model | Not implemented: no licensed dataset, no training run |
+| OpenAI or Ollama embeddings against real services | Not tested |
+| OCR, stored originals, background indexing | Not implemented |

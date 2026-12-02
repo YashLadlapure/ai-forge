@@ -95,3 +95,10 @@ erDiagram
 | 6 | test_*, defects, security_findings, ml_* |
 | 7 | github_* , webhook events |
 | 8 | releases, deployments, analytics views |
+
+## Phase 5 additions (migration 0004)
+- `rag_documents` (organization, project, artifact, version, content hash, embed model, indexed_at) unique per (artifact, version).
+- `rag_chunks` (document, ordinal, heading, text, `embedding` vector(768); JSON on SQLite). Cosine search uses pgvector on PostgreSQL.
+- `rag_evaluations` (project, k, approved_only, embed model, case count, recall_at_k, mrr, cases JSON).
+- `model_versions` (organization, name, version, base model, license, status, training config, dataset card, eval metrics, artifact URI, notes).
+- `agent_runs.use_memory`, `agent_runs.context_refs`. PostgreSQL gets the `vector` extension.

@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased] — Phase 5: Custom LLM, Fine-Tuning and RAG
+### Added
+- Project memory: heading-aware chunking, embeddings (offline hash, OpenAI, Ollama), pgvector cosine search, lazy indexing of current and approved artifact versions, access filtering inside the query.
+- Document import (txt, md, pdf, docx) into draft artifacts; project memory screen with status, search, import and retrieval evaluation (recall@k, MRR).
+- Agents can use approved project memory as context; sources are recorded on the run and shown on the run page.
+- Custom provider for any OpenAI-compatible fine-tuned model; fine-tuned model version registry that requires evaluation metrics before promotion.
+- `model-training/`: dataset validation, license allow-list, PII scrubbing, de-duplication, deterministic splits, dataset card, QLoRA training script, base-versus-tuned evaluation harness, model card template.
+- Migration 0004; 17 backend tests (87 total, SQLite and PostgreSQL); 7 pipeline tests; frontend upload support in the API client.
+### Not implemented or not verified
+- No model has been trained or evaluated; the training script has not run on a GPU and there is no dataset.
+- Embedding quality is unmeasured on real embeddings; the default hash embedder is lexical only.
+- Indexing is synchronous (no Celery); uploaded files are not stored; scanned PDFs are not read.
+
 ## [Unreleased] — Phase 4: AI Agent Framework and Model Integrations
 ### Added
 - Common provider interface with OpenAI, Ollama and an offline demo provider; central model router with retry, fallback and a per-call record (provider, model, tokens, latency, status).

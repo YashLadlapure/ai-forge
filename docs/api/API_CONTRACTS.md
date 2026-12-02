@@ -135,3 +135,19 @@ Run statuses: `queued`, `running`, `succeeded`, `failed`, `cancelled`. Clients p
 
 ## 4. Versioning and change policy
 Breaking changes require `/api/v2`. Additive changes allowed in v1. Each phase's PR updates this file and the generated OpenAPI snapshot.
+
+## Phase 5: project memory and model versions
+
+All routes are under `/api/v1`. Errors use the standard shape.
+
+| Method and path | Purpose | Who |
+|---|---|---|
+| `GET /projects/{pid}/rag/status` | Indexed documents, chunks, pending documents, embedding model | project member |
+| `POST /projects/{pid}/rag/search` | `{query, k (1-20), approved_only}` → passages `{artifact_id, artifact_title, version, heading, text, score}` | project member; results limited to artifacts the caller can view |
+| `POST /projects/{pid}/rag/reindex` | Rebuild the index | project manager |
+| `POST` / `GET /projects/{pid}/rag/evaluations` | Run or list retrieval evaluations `{cases: [{question, expected_artifact_ids}], k, approved_only}` → `recall_at_k`, `mrr`, per-case detail | project manager |
+| `POST /projects/{pid}/documents` | Multipart `file` (txt, md, pdf, docx; 5 MB), `type`, optional `title`, `stage_key` → draft artifact | contributor roles |
+| `GET /ai/model-versions`, `POST /ai/model-versions` | List or register a fine-tuned model version | list: org member; register: org admin |
+| `PATCH /ai/model-versions/{id}` | Change `status`, `eval_metrics`, `artifact_uri`, `notes`. `candidate` and `promoted` need `eval_metrics` (400 `evaluation_required`) | org admin |
+
+Agent run requests accept `use_project_memory` (default true); run responses include `use_memory` and `context_refs`.

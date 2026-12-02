@@ -70,3 +70,12 @@ Agents need at least one registered model. In the app, open **Settings > AI mode
 - **Ollama:** install Ollama, pull a model (for example `ollama pull llama3.1:8b`), keep `AIFORGE_OLLAMA_BASE_URL` at `http://localhost:11434`, then register provider `ollama` with the exact model tag.
 
 Then open a project, go to **AI Agents**, run an agent, and approve the draft it creates under **Approvals**. Runs execute inside the API process, so restarting the API marks unfinished runs as failed.
+
+## Project memory (Phase 5)
+
+Open a project and choose **Project Memory**. Import a document (txt, md, pdf, docx) and it becomes a draft artifact; once it is approved it can be found by search and used by agents. Search shows only what you may read.
+
+- **No setup:** the default `hash` embedder works offline but only matches shared words. Fine for trying the flow, not for judging quality, and it is refused when `AIFORGE_ENV=production`.
+- **Better retrieval:** set `AIFORGE_EMBEDDING_PROVIDER=ollama` and `AIFORGE_EMBEDDING_MODEL=nomic-embed-text` (768 dimensions) or `openai` with an embedding model. Then use **Rebuild index**.
+- **PostgreSQL** needs pgvector. The Docker image `pgvector/pgvector:pg16` includes it; migration 0004 enables the extension.
+- **Your own fine-tuned model:** see `model-training/README.md`. Serve it behind an OpenAI-compatible endpoint, set `AIFORGE_CUSTOM_LLM_BASE_URL`, and register provider `custom` under **Settings > AI models**. Record its version and evaluation under **Settings > Fine-tuned model versions**.

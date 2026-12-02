@@ -78,6 +78,8 @@ Agents have **no standing authority**. A run executes with the invoking user's p
 
 Phase 4 implementation: an agent run executes as the requesting user (same project membership, same artifact view/edit rules). A role may run an agent only if it is in that agent's allowed roles (project managers may run all); viewers cannot run any. An agent reads only artifacts the requester can view, and its only write is a draft artifact that goes through the normal approval gate. Run history and output are visible to the requester and project managers only. Model registration is limited to organization admins.
 
+Phase 5 implementation: project memory search returns only passages from artifacts the caller may view, filtered in the query itself; by default only approved versions. Reindexing and retrieval evaluation are project-manager actions. Document import is a normal artifact create and needs a role that may create artifacts. Registering or changing a fine-tuned model version is limited to organization admins. An agent's memory context is retrieved as the requester.
+
 ## 7. Cross-team scenarios (checked by tests in later phases)
 
 - Designer submits UI design → reviewer approves → Developer/QA/Security/DevOps can **view** it; none can edit it.
