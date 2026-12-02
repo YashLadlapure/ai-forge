@@ -23,7 +23,7 @@ export function RunDialog({ projectId, agent, preset, onClose }: { projectId: st
   const artifacts = useQuery({ queryKey: ["artifacts", projectId, "all"], queryFn: () => api<Page<Artifact>>(`/projects/${projectId}/artifacts`, { query: { page_size: 100 } }) });
   const models = useQuery({ queryKey: ["ai-models"], queryFn: () => api<AiModel[]>("/ai/models") });
   const [f, setF] = useState({
-    task: preset?.task ?? "", target: preset?.target ?? "", feedback: preset?.feedback ?? "", model_id: "", title: "", stage_key: "", submit: true,
+    task: preset?.task ?? "", target: preset?.target ?? "", feedback: preset?.feedback ?? "", model_id: "", title: "", stage_key: "", submit: true, memory: true,
   });
   const [inputs, setInputs] = useState<string[]>(preset?.inputs ?? []);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +36,7 @@ export function RunDialog({ projectId, agent, preset, onClose }: { projectId: st
       body: {
         task: f.task, input_artifact_ids: inputs, target_artifact_id: f.target || undefined, feedback: f.feedback,
         model_id: f.model_id || undefined, title: f.target ? undefined : f.title || undefined, stage_key: f.target ? undefined : f.stage_key || undefined,
-        submit_for_approval: f.submit,
+        submit_for_approval: f.submit, use_project_memory: f.memory,
       },
     }),
     onSuccess: (r) => { qc.invalidateQueries({ queryKey: ["agent-runs"] }); onClose(); router.push(`/projects/${projectId}/agents/${r.id}`); },
@@ -87,6 +87,7 @@ export function RunDialog({ projectId, agent, preset, onClose }: { projectId: st
           <Textarea id="feedback" rows={3} maxLength={4000} value={f.feedback} onChange={(e) => setF({ ...f, feedback: e.target.value })} />
         </Field>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.submit} onChange={(e) => setF({ ...f, submit: e.target.checked })} /> Send the result for approval automatically</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.memory} onChange={(e) => setF({ ...f, memory: e.target.checked })} /> Use approved project memory as extra context</label>
         <p className="text-xs text-slate-600">The agent reads only what you can read, and its output is saved as a draft. Nothing is approved until a person decides.</p>
         <div className="flex justify-end gap-2"><Button type="button" variant="secondary" onClick={onClose}>Cancel</Button><Button type="submit" loading={run.isPending} disabled={enabled.length === 0}>Start run</Button></div>
       </form>

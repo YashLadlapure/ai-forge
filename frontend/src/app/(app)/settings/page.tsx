@@ -6,7 +6,7 @@ import { Button, Card, CardHeader, ErrorState, Field, FormError, Input, PageHead
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { formatDateTime, label } from "@/lib/format";
-import type { AiModel, AuditEntry, Invite, OrgMember, Page, ProviderInfo, SessionUser } from "@/lib/types";
+import type { AiModel, AuditEntry, Invite, ModelVersion, OrgMember, Page, ProviderInfo, SessionUser } from "@/lib/types";
 
 function Profile() {
   const { user, setUser } = useAuth();
@@ -215,6 +215,59 @@ function AiModels({ isAdmin }: { isAdmin: boolean }) {
   );
 }
 
+function ModelVersions({ isAdmin }: { isAdmin: boolean }) {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["model-versions"], queryFn: () => api<ModelVersion[]>("/ai/model-versions") });
+  const [error, setError] = useState<string | null>(null);
+  const [f, setF] = useState({ name: "", version: "", base_model: "", license: "", artifact_uri: "" });
+  const done = () => { setError(null); qc.invalidateQueries({ queryKey: ["model-versions"] }); };
+  const add = useMutation({
+    mutationFn: () => api("/ai/model-versions", { method: "POST", body: f }),
+    onSuccess: () => { setF({ name: "", version: "", base_model: "", license: "", artifact_uri: "" }); done(); },
+    onError: (e) => setError(e.message),
+  });
+  const setStatus = useMutation({
+    mutationFn: (v: { id: string; status: string }) => api(`/ai/model-versions/${v.id}`, { method: "PATCH", body: { status: v.status } }),
+    onSuccess: done,
+    onError: (e) => setError(e.message),
+  });
+  return (
+    <Card>
+      <CardHeader title="Fine-tuned model versions" />
+      <div className="space-y-4 p-5 text-sm">
+        <FormError message={error} />
+        <p className="text-slate-600">A record of each trained model: base model, license, where the weights live and its evaluation. A version needs recorded evaluation metrics before it can be a candidate or promoted.</p>
+        {q.isLoading ? <Spinner /> : q.data!.length === 0 ? <p className="text-slate-600">No versions registered.</p> : (
+          <ul className="divide-y divide-white/60">
+            {q.data!.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                <span>{m.name} {m.version} <span className="text-xs text-slate-500">{m.base_model} · {m.license} · {m.status}{m.eval_metrics ? " · evaluated" : " · not evaluated"}</span></span>
+                {isAdmin && m.status !== "retired" && (
+                  <span className="flex gap-1">
+                    {m.status === "registered" && <Button variant="ghost" onClick={() => setStatus.mutate({ id: m.id, status: "candidate" })}>Mark candidate</Button>}
+                    {m.status === "candidate" && <Button variant="ghost" onClick={() => setStatus.mutate({ id: m.id, status: "promoted" })}>Promote</Button>}
+                    <Button variant="ghost" onClick={() => setStatus.mutate({ id: m.id, status: "retired" })}>Retire</Button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {isAdmin && (
+          <form className="flex flex-wrap items-end gap-2 border-t border-white/60 pt-4" onSubmit={(e) => { e.preventDefault(); add.mutate(); }}>
+            <Field label="Name" htmlFor="mv-name"><Input id="mv-name" required minLength={2} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className="w-40" /></Field>
+            <Field label="Version" htmlFor="mv-ver"><Input id="mv-ver" required value={f.version} onChange={(e) => setF({ ...f, version: e.target.value })} className="w-24" /></Field>
+            <Field label="Base model" htmlFor="mv-base"><Input id="mv-base" required minLength={2} value={f.base_model} onChange={(e) => setF({ ...f, base_model: e.target.value })} className="w-56" /></Field>
+            <Field label="License" htmlFor="mv-lic"><Input id="mv-lic" required minLength={2} value={f.license} onChange={(e) => setF({ ...f, license: e.target.value })} className="w-32" /></Field>
+            <Field label="Artifact location" htmlFor="mv-uri"><Input id="mv-uri" value={f.artifact_uri} onChange={(e) => setF({ ...f, artifact_uri: e.target.value })} className="w-56" /></Field>
+            <Button type="submit" loading={add.isPending}>Register version</Button>
+          </form>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 function Audit() {
   const [page, setPage] = useState(1);
   const q = useQuery({
@@ -267,6 +320,7 @@ export default function SettingsPage() {
       <div className="space-y-6">
         <Profile />
         <AiModels isAdmin={isAdmin} />
+        <ModelVersions isAdmin={isAdmin} />
         {isAdmin ? (
           <>
             <Members />

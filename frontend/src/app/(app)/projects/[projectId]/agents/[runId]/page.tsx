@@ -77,6 +77,18 @@ export default function RunPage() {
           <div><dt className="text-xs uppercase text-slate-500">Model time</dt><dd>{r.latency_ms != null ? `${(r.latency_ms / 1000).toFixed(1)} s` : "—"}</dd></div>
           <div><dt className="text-xs uppercase text-slate-500">Cost</dt><dd className="text-slate-500">Not available</dd></div>
         </dl>
+        {r.use_memory && (
+          <div className="border-t border-white/60 p-5">
+            <p className="mb-2 text-xs uppercase text-slate-500">Project memory used</p>
+            {r.context_refs && r.context_refs.length > 0 ? (
+              <ul className="space-y-1 text-xs">
+                {r.context_refs.map((c, i) => (
+                  <li key={i}><Link href={`/projects/${id}/artifacts/${c.artifact_id}`} className="text-indigo-700 hover:underline">{c.title} v{c.version}</Link>{c.heading && ` > ${c.heading}`}</li>
+                ))}
+              </ul>
+            ) : <p className="text-xs text-slate-600">Nothing relevant was found.</p>}
+          </div>
+        )}
         {r.calls && r.calls.length > 0 && (
           <div className="border-t border-white/60 p-5">
             <p className="mb-2 text-xs uppercase text-slate-500">Model calls</p>

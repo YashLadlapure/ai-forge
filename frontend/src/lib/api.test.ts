@@ -26,6 +26,16 @@ describe("api client", () => {
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer old-token");
   });
 
+  it("sends FormData as multipart without forcing a JSON content type", async () => {
+    fetchMock.mockResolvedValueOnce(json(201, { ok: true }));
+    const fd = new FormData();
+    fd.append("file", new Blob(["hi"]), "a.txt");
+    await api("/projects/p/documents", { method: "POST", body: fd });
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(init.body).toBe(fd);
+    expect((init.headers as Record<string, string>)["Content-Type"]).toBeUndefined();
+  });
+
   it("refreshes once on 401 and retries with the new token", async () => {
     fetchMock
       .mockResolvedValueOnce(json(401, { error: { code: "unauthenticated", message: "expired" } }))

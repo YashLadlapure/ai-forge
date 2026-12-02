@@ -398,6 +398,8 @@ export interface AgentRun {
   finished_at: string | null;
   output: Record<string, unknown> | null;
   calls: ModelCall[] | null;
+  use_memory: boolean;
+  context_refs: { artifact_id: string; title: string; version: number; heading: string; score: number }[] | null;
 }
 
 export interface AiModel {
@@ -426,5 +428,49 @@ export interface Provenance {
   model: string | null;
   prompt_version: string | null;
   requested_by_name: string;
+  created_at: string;
+}
+
+export interface MemoryStatus {
+  embed_model: string;
+  indexed_documents: number;
+  chunks: number;
+  pending_documents: number;
+  last_indexed_at: string | null;
+}
+
+export interface MemoryHit {
+  artifact_id: string;
+  artifact_title: string;
+  artifact_type: string;
+  artifact_status: string;
+  version: number;
+  heading: string;
+  text: string;
+  score: number;
+}
+
+export interface RagEval {
+  id: string;
+  k: number;
+  approved_only: boolean;
+  embed_model: string;
+  case_count: number;
+  recall_at_k: number;
+  mrr: number;
+  created_at: string;
+  cases: { question: string; expected_artifact_ids: string[]; retrieved_artifact_ids: string[]; recall: number; reciprocal_rank: number }[];
+}
+
+export interface ModelVersion {
+  id: string;
+  name: string;
+  version: string;
+  base_model: string;
+  license: string;
+  status: "registered" | "candidate" | "promoted" | "retired";
+  eval_metrics: Record<string, unknown> | null;
+  artifact_uri: string;
+  notes: string;
   created_at: string;
 }
