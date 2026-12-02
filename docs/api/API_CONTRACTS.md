@@ -177,3 +177,13 @@ New artifact types: `code_proposal`, `security_report`, `documentation`, `devops
 | `GET /projects/{pid}/security/findings` (filters `status`, `severity`), `PATCH …/{id} {status, note}` | Findings and triage; accepted risk and false positive need a note | `SECURITY_MANAGE` |
 | `POST /projects/{pid}/security/scans/secrets`, `POST …/dependencies {filename, content}` | Run a scan; returns `{scanned, new, reopened, existing, skipped, note}` | `SECURITY_MANAGE` |
 
+## Phase 8: analytics and deployments
+| Method and path | Purpose | Who |
+|---|---|---|
+| `GET /projects/{pid}/analytics` | Eight weekly buckets (work created and finished, tests passed and failed), totals, pass rate, agent usage with approval rate (90 days), open findings by severity (null without `SECURITY_MANAGE`), prediction readiness, 30-day delivery health | project member |
+| `GET /org/analytics?days=` (7 to 365) | The same kinds of figures across the caller's own projects, plus project counts by status and health | any member |
+| `GET /org/analytics/models?days=` | Per model: calls, error and invalid-output rates, average and p95 latency, tokens, approved and rejected drafts; fine-tuned versions with evaluation metrics; a caveat note | org admin |
+| `GET /projects/{pid}/deployments?environment=&page=&page_size=` | Recorded deployments, newest first | project member |
+| `POST /projects/{pid}/deployments` | Record `{environment, version, status, git_ref, notes, deployed_at?}`; environment `development|staging|production`, status `succeeded|failed|rolled_back` | `DEPLOY_RECORD` |
+| `GET /projects/{pid}/deployments/summary?days=&environment=` | Frequency, change failure rate, mean time to restore, state of each environment | project member |
+

@@ -20,6 +20,8 @@ const TABS = [
   { href: "/quality", label: "Quality" },
   { href: "/security", label: "Security" },
   { href: "/code", label: "Code" },
+  { href: "/deployments", label: "Deployments" },
+  { href: "/analytics", label: "Analytics" },
   { href: "/objectives", label: "Objectives & Scope" },
   { href: "/members", label: "Members" },
   { href: "/activity", label: "Activity" },

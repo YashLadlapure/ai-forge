@@ -89,3 +89,9 @@ Open a project and choose **Project Memory**. Import a document (txt, md, pdf, d
 - **How links are made:** a work item key such as `BOOK-12` in a pull request title, branch name or commit message links it to that item. You can also add or remove links on the work item.
 - **CI:** `.github/workflows/ci.yml` runs the same checks as above once the repository is on GitHub. `python backend/scripts/scan_repo.py` runs the credential scan locally.
 
+## Analytics and deployments (Phase 8)
+
+- **Analytics** in the sidebar shows figures across your projects; each project also has an **Analytics** tab. Organization admins also see the model comparison.
+- **Deployments** (project tab): project managers and DevOps engineers record each deployment by hand. The tab and the analytics turn those records into frequency, failure rate and time to restore.
+- **Running in production:** see [DEPLOYMENT_GUIDE](deployment/DEPLOYMENT_GUIDE.md).
+

@@ -114,3 +114,6 @@ erDiagram
 - `test_cases` (project, optional requirement, title, kind, preconditions, steps, expected, status, source, latest result), `test_executions` (case, result, notes, build ref, optional bug, executed by).
 - `security_findings` (project, source secret_scan|dependency_scan, severity, title, location, detail without secrets, unique fingerprint per project, status, note).
 
+## Phase 8 additions (migration 0007)
+- `deployments` (project, environment development|staging|production, version, status succeeded|failed|rolled_back, git ref, notes, `deployed_at`, created by). Indexed on project and time.
+

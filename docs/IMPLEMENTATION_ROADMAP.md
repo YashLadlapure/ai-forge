@@ -96,3 +96,18 @@ FRONTEND_ARCHITECTURE, MODEL_ROUTER_DESIGN (design in AGENT_ARCHITECTURE for now
 | Live GitHub and osv.dev verification | Not tested |
 | Webhook rate limiting | Not implemented |
 
+## Phase 8 status
+
+| Area | Status |
+|---|---|
+| Project and organization analytics (work, tests, agents, security, delivery) | Completed |
+| Model comparison dashboard (usage, latency, errors, approval rate, fine-tuned versions) | Completed; no cost figures, no ranking |
+| Prediction readiness (ML) | Completed as a report on the existing analogy self-test |
+| Deployment records and delivery health (frequency, failure rate, time to restore) | Completed; records entered by people, no live probes |
+| Production Docker (images, Compose, migration job, pinned dependencies) | See release report: image build result is recorded there |
+| Backups and restore scripts | Completed and exercised on a development database; not rehearsed on a production host |
+| Deployment guide | Completed |
+| Metrics endpoint, tracing, alerting, TLS configuration, high availability | Not implemented |
+| Real-model quality, prediction accuracy on real data, trained custom model | Not tested (no provider key, dataset or GPU) |
+| GitHub remote, branch protection, CI run | Blocked: no remote; CI has never run |
+

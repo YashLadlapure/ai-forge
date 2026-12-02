@@ -578,3 +578,15 @@ export interface RepoLink {
 }
 
 export interface GitLinkT { id: string; repo_full_name: string; kind: string; ref: string; title: string; url: string; state: string; ci_state: string; source: string; updated_at: string }
+
+export interface WeekPoint { week: string; created: number; completed: number; passed: number; failed: number }
+export interface EnvironmentState { environment: string; last_status: string | null; last_version: string | null; last_deployed_at: string | null; last_good_version: string | null; healthy: boolean | null }
+export interface DeploymentSummary { days: number; total: number; per_week: number; failed: number; change_failure_rate: number | null; mean_time_to_restore_hours: number | null; restores_measured: number; environments: EnvironmentState[] }
+export interface DeploymentT { id: string; environment: string; version: string; status: string; git_ref: string; notes: string; deployed_at: string; created_by_name: string | null }
+export interface AgentUsage { agent_key: string; runs: number; succeeded: number; failed: number; approved: number; rejected: number; approval_rate: number | null }
+export interface SeverityCount { severity: string; open: number }
+export interface MlStatus { kind: string; examples: number; available: boolean; reliable: boolean; model_error: number | null; baseline_error: number | null; reason: string }
+export interface ProjectAnalytics { weeks: WeekPoint[]; totals: Record<string, number>; pass_rate: number | null; agents: AgentUsage[]; security: SeverityCount[] | null; ml: MlStatus[]; deployments: DeploymentSummary }
+export interface OrgAnalytics { days: number; projects_by_status: Record<string, number>; projects_by_health: Record<string, number>; weeks: WeekPoint[]; agent_runs: Record<string, number>; test_executions: Record<string, number>; pass_rate: number | null; security_open: SeverityCount[]; security_projects_covered: number; deployments: DeploymentSummary }
+export interface ModelStats { provider: string; model: string; calls: number; ok: number; errors: number; invalid_output: number; error_rate: number; avg_latency_ms: number | null; p95_latency_ms: number | null; tokens_in: number; tokens_out: number; runs_succeeded: number; approved: number; rejected: number; approval_rate: number | null }
+export interface ModelComparison { days: number; models: ModelStats[]; versions: { name: string; version: string; base_model: string; status: string; eval_metrics: Record<string, unknown> | null }[]; note: string }

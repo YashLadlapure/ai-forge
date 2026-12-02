@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "standalone", // small self-contained server for the production image
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

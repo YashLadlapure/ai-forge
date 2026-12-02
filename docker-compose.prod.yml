@@ -1,0 +1,67 @@
+# Production stack: database, migrations, API and web app.
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# TLS is not included: put a reverse proxy (Caddy, nginx, a cloud load balancer) in front of the
+# two published ports. See docs/deployment/DEPLOYMENT_GUIDE.md.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: aiforge
+      POSTGRES_PASSWORD: ${AIFORGE_DB_PASSWORD:?set AIFORGE_DB_PASSWORD}
+      POSTGRES_DB: aiforge
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aiforge -d aiforge"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    build: ./backend
+    image: ai-forge-backend
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    environment: &backend-env
+      AIFORGE_ENV: production
+      AIFORGE_DB_URL: postgresql+psycopg://aiforge:${AIFORGE_DB_PASSWORD}@postgres:5432/aiforge
+      AIFORGE_JWT_SECRET: ${AIFORGE_JWT_SECRET:?set AIFORGE_JWT_SECRET (32+ characters)}
+      AIFORGE_CREDENTIAL_ENCRYPTION_KEY: ${AIFORGE_CREDENTIAL_ENCRYPTION_KEY:?set AIFORGE_CREDENTIAL_ENCRYPTION_KEY (32+ characters)}
+      AIFORGE_CORS_ORIGINS: ${AIFORGE_CORS_ORIGINS:?set AIFORGE_CORS_ORIGINS to the web address}
+      AIFORGE_PUBLIC_API_URL: ${AIFORGE_PUBLIC_API_URL:?set AIFORGE_PUBLIC_API_URL to the API address}
+      AIFORGE_EMBEDDING_PROVIDER: ${AIFORGE_EMBEDDING_PROVIDER:-ollama}
+      AIFORGE_EMBEDDING_MODEL: ${AIFORGE_EMBEDDING_MODEL:-nomic-embed-text}
+      AIFORGE_OPENAI_API_KEY: ${AIFORGE_OPENAI_API_KEY:-}
+      AIFORGE_OLLAMA_BASE_URL: ${AIFORGE_OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      AIFORGE_CUSTOM_LLM_BASE_URL: ${AIFORGE_CUSTOM_LLM_BASE_URL:-}
+      AIFORGE_CUSTOM_LLM_API_KEY: ${AIFORGE_CUSTOM_LLM_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  backend:
+    image: ai-forge-backend
+    restart: unless-stopped
+    environment: *backend-env
+    ports:
+      - "127.0.0.1:${AIFORGE_API_PORT:-8000}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${AIFORGE_PUBLIC_API_URL:?set AIFORGE_PUBLIC_API_URL to the API address}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${AIFORGE_WEB_PORT:-3000}:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

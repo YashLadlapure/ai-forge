@@ -94,3 +94,7 @@ Phase 6 implementation: allowed roles per new agent: coding (developer, architec
 - Scans read only artifacts and work items the person running them may view.
 - GitHub token: set and removed by organization admins only. Repository links are created and removed by people who can edit the project. Webhook calls are authenticated by signature, not by user.
 
+## 9. Phase 8 additions
+- `DEPLOY_RECORD`: project manager and DevOps engineer may record deployments. Every project member can read deployments and delivery health.
+- Organization analytics cover only projects the caller belongs to. The model comparison is for organization admins.
+

@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased] — Phase 8: Analytics, Deployment and Release
+### Added
+- Project and organization analytics: weekly work and test flow, agent usage with approval rate, open findings (for permitted roles), prediction readiness, delivery health.
+- Model comparison for organization admins: calls, error and invalid-output rates, latency, tokens, approval rate, and fine-tuned versions with recorded evaluations.
+- Deployment records (`DEPLOY_RECORD`), per-environment state, deployment frequency, change failure rate and time to restore; migration 0007.
+- Analytics, Deployments and organization Analytics screens.
+- Production images for the API and web app, `docker-compose.prod.yml` with a migration job, pinned backend dependencies, backup and restore scripts, `.env.production.example`, deployment guide.
+- 5 new backend tests (115 total, SQLite and PostgreSQL).
+### Not implemented or not verified
+- No cost reporting, metrics endpoint, tracing, alerting, TLS configuration or high availability; deployments are recorded by people, not detected.
+- No real model, dataset or training run has been used, so model quality and prediction accuracy are unmeasured.
+
 ## [Unreleased] — Phase 7: Quality, Security Scans and GitHub
 ### Added
 - GitHub connection per organization with a read-only token stored encrypted; repository links with a one-time webhook secret; signed, idempotent webhook for pull requests, pushes and check runs; links to work items by key; manual links.
