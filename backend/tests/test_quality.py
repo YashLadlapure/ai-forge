@@ -18,6 +18,7 @@ def _u(pid: str, tail: str = "") -> str:
 # Test credentials are assembled at run time so this file never contains a scannable secret.
 AWS = "AKIA" + "ABCDEFGHIJKLMNOP"
 GH = "ghp_" + "a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8"
+ASSIGNED = "xK9m" + "Q2vL8pR4tW7yZ1nB5cD3"
 KEY_HEADER = "-----BEGIN " + "RSA PRIVATE KEY-----"
 
 
@@ -27,7 +28,8 @@ def test_secret_rules_find_real_shapes_and_ignore_placeholders() -> None:
         f"token: {GH}\n"
         f"{KEY_HEADER}\n"
         "password = change-me-please-now\n"  # a placeholder
-        'API_KEY = "xK9mQ2vL8pR4tW7yZ1nB5cD3"\n'
+        f'API_KEY = "{ASSIGNED}"\n'
+        "token = result.tokens_out if result else None\n"  # code, not a credential
         "plain prose with no secret\n"
     )
     hits = secret_scan.scan_text(text)

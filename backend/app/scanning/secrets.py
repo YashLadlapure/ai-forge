@@ -99,6 +99,8 @@ def scan_text(text: str) -> list[SecretHit]:
             value = m.group(1)
             if _PLACEHOLDER.search(value) or _entropy(value) < 3.2:
                 continue
+            if not any(c.isdigit() for c in value) or "." in value:
+                continue  # code such as `token = result.tokens_out`, or a plain passphrase
             if not any(h.line == n for h in hits):
                 hits.append(_hit(None, value, n))
     return hits

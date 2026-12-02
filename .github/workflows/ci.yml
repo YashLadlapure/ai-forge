@@ -1,0 +1,97 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: aiforge
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: aiforge_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U aiforge" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check app tests
+      - run: mypy app
+      - name: Tests on SQLite
+        run: pytest
+      - name: Tests on PostgreSQL with pgvector
+        run: pytest
+        env:
+          AIFORGE_TEST_DB_URL: postgresql+psycopg://aiforge:ci-only-password@localhost:5432/aiforge_test
+      - name: Migrations apply, match the models, and roll back one step
+        run: |
+          alembic upgrade head
+          alembic check
+          alembic downgrade -1
+          alembic upgrade head
+        env:
+          AIFORGE_DB_URL: postgresql+psycopg://aiforge:ci-only-password@localhost:5432/aiforge_test
+      - name: Dependency advisories
+        run: pip install pip-audit && pip-audit
+        continue-on-error: true
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx eslint src
+      - run: npx vitest run
+      - run: npm run build
+      - name: Dependency advisories
+        run: npm audit --audit-level=high
+        continue-on-error: true
+
+  model-training:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest
+      - run: pytest
+        working-directory: model-training
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan tracked files for credentials
+        run: python backend/scripts/scan_repo.py
+        env:
+          PYTHONPATH: backend
