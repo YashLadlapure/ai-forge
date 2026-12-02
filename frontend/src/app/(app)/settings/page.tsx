@@ -1,0 +1,215 @@
+"use client";
+
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { Button, Card, CardHeader, ErrorState, Field, FormError, Input, PageHeader, Pagination, Select, Spinner } from "@/components/ui";
+import { api } from "@/lib/api";
+import { useAuth } from "@/lib/auth";
+import { formatDateTime, label } from "@/lib/format";
+import type { AuditEntry, Invite, OrgMember, Page, SessionUser } from "@/lib/types";
+
+function Profile() {
+  const { user, setUser } = useAuth();
+  const [name, setName] = useState(user?.display_name ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const save = useMutation({
+    mutationFn: () => api<SessionUser>("/me", { method: "PATCH", body: { display_name: name } }),
+    onSuccess: (u) => { setUser(u); setError(null); setSaved(true); },
+    onError: (e) => { setSaved(false); setError(e.message); },
+  });
+  return (
+    <Card>
+      <CardHeader title="Your profile" />
+      <form
+        className="space-y-4 p-5"
+        onSubmit={(e) => { e.preventDefault(); save.mutate(); }}
+      >
+        <FormError message={error} />
+        {saved && <p role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Saved.</p>}
+        <Field label="Email" htmlFor="email">
+          <Input id="email" value={user?.email ?? ""} disabled readOnly />
+        </Field>
+        <Field label="Display name" htmlFor="display_name">
+          <Input id="display_name" value={name} onChange={(e) => setName(e.target.value)} minLength={1} maxLength={120} required />
+        </Field>
+        <p className="text-sm text-slate-600">
+          {user?.org.name} · {label(user?.org.role ?? "")}
+        </p>
+        <Button type="submit" loading={save.isPending} disabled={!name.trim() || name === user?.display_name}>
+          Save profile
+        </Button>
+      </form>
+    </Card>
+  );
+}
+
+function Members() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  const [error, setError] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("org_member");
+  const [invite, setInvite] = useState<Invite | null>(null);
+
+  const q = useQuery({ queryKey: ["org-members"], queryFn: () => api<OrgMember[]>("/org/members") });
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ["org-members"] });
+    qc.invalidateQueries({ queryKey: ["org-people"] });
+    qc.invalidateQueries({ queryKey: ["audit"] });
+  };
+  const onError = (e: Error) => setError(e.message);
+
+  const send = useMutation({
+    mutationFn: () => api<Invite>("/org/invitations", { method: "POST", body: { email, org_role: role } }),
+    onSuccess: (i) => { setError(null); setInvite(i); setEmail(""); refresh(); },
+    onError,
+  });
+  const changeRole = useMutation({
+    mutationFn: (v: { id: string; org_role: string }) =>
+      api(`/org/members/${v.id}`, { method: "PATCH", body: { org_role: v.org_role } }),
+    onSuccess: () => { setError(null); refresh(); },
+    onError,
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => api(`/org/members/${id}`, { method: "DELETE" }),
+    onSuccess: () => { setError(null); refresh(); },
+    onError,
+  });
+
+  return (
+    <Card>
+      <CardHeader title="Organization members" />
+      <div className="space-y-4 p-5">
+        <FormError message={error} />
+        {q.isLoading ? (
+          <Spinner />
+        ) : q.isError ? (
+          <ErrorState error={q.error} onRetry={() => q.refetch()} />
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {q.data!.map((m) => (
+              <li key={m.user_id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+                <div>
+                  <p className="font-medium text-slate-900">
+                    {m.display_name} {m.user_id === user?.id && <span className="text-xs text-slate-500">(you)</span>}
+                  </p>
+                  <p className="text-slate-500">{m.email}</p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Select
+                    aria-label={`Organization role for ${m.display_name}`}
+                    value={m.org_role}
+                    onChange={(e) => changeRole.mutate({ id: m.user_id, org_role: e.target.value })}
+                    className="w-40"
+                  >
+                    <option value="org_admin">Admin</option>
+                    <option value="org_member">Member</option>
+                  </Select>
+                  <Button
+                    variant="ghost"
+                    onClick={() => remove.mutate(m.user_id)}
+                    loading={remove.isPending && remove.variables === m.user_id}
+                  >
+                    Remove
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form
+          className="flex flex-wrap items-end gap-2 border-t border-slate-200 pt-4"
+          onSubmit={(e) => { e.preventDefault(); setInvite(null); send.mutate(); }}
+        >
+          <Field label="Invite by email" htmlFor="invite-email">
+            <Input id="invite-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required className="w-72" />
+          </Field>
+          <Field label="Role" htmlFor="invite-role">
+            <Select id="invite-role" value={role} onChange={(e) => setRole(e.target.value)} className="w-40">
+              <option value="org_member">Member</option>
+              <option value="org_admin">Admin</option>
+            </Select>
+          </Field>
+          <Button type="submit" loading={send.isPending}>
+            Create invitation
+          </Button>
+        </form>
+        {invite && (
+          <div role="status" className="rounded-md border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p className="font-medium">Invitation created for {invite.email}.</p>
+            <p className="mt-1">
+              Email delivery is not set up yet, so share this code with them yourself. It is shown only once and expires{" "}
+              {formatDateTime(invite.expires_at)}.
+            </p>
+            <code className="mt-2 block break-all rounded bg-white px-2 py-1 font-mono text-xs">{invite.invite_token}</code>
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function Audit() {
+  const [page, setPage] = useState(1);
+  const q = useQuery({
+    queryKey: ["audit", page],
+    queryFn: () => api<Page<AuditEntry>>("/org/audit-logs", { query: { page, page_size: 20 } }),
+    placeholderData: keepPreviousData,
+  });
+  return (
+    <Card>
+      <CardHeader title="Audit log" />
+      {q.isLoading ? (
+        <Spinner />
+      ) : q.isError ? (
+        <ErrorState error={q.error} onRetry={() => q.refetch()} />
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="px-5 py-2">When</th>
+                <th className="px-5 py-2">Who</th>
+                <th className="px-5 py-2">Action</th>
+                <th className="px-5 py-2">Target</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {q.data!.items.map((a) => (
+                <tr key={a.id}>
+                  <td className="whitespace-nowrap px-5 py-2 text-slate-600">{formatDateTime(a.created_at)}</td>
+                  <td className="px-5 py-2">{a.actor_name ?? "System"}</td>
+                  <td className="px-5 py-2 font-mono text-xs">{a.action}</td>
+                  <td className="px-5 py-2 text-slate-600">{label(a.entity_type)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {q.data && <Pagination page={q.data.page} pageSize={q.data.page_size} total={q.data.total} onPage={setPage} />}
+    </Card>
+  );
+}
+
+export default function SettingsPage() {
+  const { user } = useAuth();
+  const isAdmin = user?.org.role === "org_admin";
+  return (
+    <>
+      <PageHeader title="Settings" />
+      <div className="space-y-6">
+        <Profile />
+        {isAdmin ? (
+          <>
+            <Members />
+            <Audit />
+          </>
+        ) : (
+          <p className="text-sm text-slate-600">Only organization admins can manage members and view the audit log.</p>
+        )}
+      </div>
+    </>
+  );
+}

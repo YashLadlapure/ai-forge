@@ -4,8 +4,8 @@ AI-powered end-to-end SDLC automation and project management platform: one organ
 
 ## Status
 
-**Phase 1 — Product, Requirements and Architecture Foundation** (documentation and design only).
-No application code exists yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) for the eight-phase plan and current status.
+**Phase 2 — Core Platform and Management Dashboard** (in review): sign-in, organizations, roles, projects, dashboard, notifications and audit log, backed by PostgreSQL.
+Agents, SDLC artifacts and workflows arrive in later phases. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) for the eight-phase plan and current status.
 
 ## Documentation index
 
@@ -27,4 +27,4 @@ Documents for later phases (RAG, ML, deployment, etc.) are created in the phase 
 
 ## Setup
 
-Nothing to run yet. Copy `.env.example` to `.env` when Phase 2 begins. Never commit `.env`.
+Follow [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md). Copy `.env.example` to `.env` and never commit it.

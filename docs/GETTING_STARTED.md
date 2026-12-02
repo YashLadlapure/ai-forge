@@ -1,0 +1,60 @@
+# Getting started (Windows 11, PowerShell)
+
+Everything below is run from `C:\dev\ai-forge` unless noted. Install once: Git, Node.js 20+, Python 3.12, Docker Desktop.
+
+## 1. Start the database and cache
+
+Docker Desktop must be running (whale icon in the tray, status "Engine running").
+
+```powershell
+docker compose up -d postgres redis
+docker compose ps
+```
+Expected: both services `running` / `healthy`. If you see `failed to connect to the docker API`, open Docker Desktop and wait until it finishes starting.
+
+## 2. Backend (API on http://localhost:8000)
+
+```powershell
+cd C:\dev\ai-forge\backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+copy ..\.env.example ..\.env
+.\.venv\Scripts\alembic.exe upgrade head
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+```
+Check: open http://localhost:8000/health/ready (expects `{"status":"ok","database":"up"}`) and http://localhost:8000/api/docs.
+Edit `..\.env` first if you changed the database password in `docker-compose.yml`; `AIFORGE_DB_URL` must match.
+
+## 3. Frontend (http://localhost:3000)
+
+```powershell
+cd C:\dev\ai-forge\frontend
+npm install
+npm run dev
+```
+Open http://localhost:3000, choose **Create account**, and register. The first registrant creates the organization and becomes its admin.
+
+## 4. Tests and checks
+
+```powershell
+cd C:\dev\ai-forge\backend
+.\.venv\Scripts\python.exe -m pytest          # API tests (SQLite, no Docker needed)
+.\.venv\Scripts\ruff.exe check app tests
+.\.venv\Scripts\mypy.exe
+```
+To run the same tests against PostgreSQL: `$env:AIFORGE_TEST_DB_URL="postgresql+psycopg://aiforge:change-me@localhost:5432/aiforge_test"` (create that database first), then run pytest.
+
+```powershell
+cd C:\dev\ai-forge\frontend
+npm run lint
+npm run build
+```
+
+## Password reset in development
+No email provider is configured yet. In development the reset token is written to the API server log (look for `DEV ONLY password reset token`). Invitations show their token once in the Settings > Members screen; send it to the person yourself.
+
+## Troubleshooting
+- `ModuleNotFoundError`: you are using the wrong Python. Always call `.\.venv\Scripts\python.exe`.
+- `connection refused` on port 5432: the database container is not running (step 1).
+- Browser shows a CORS error: the frontend must be on `http://localhost:3000` (see `AIFORGE_CORS_ORIGINS`).
+- Port already in use: stop the other process or pass another `--port` / `-p`.

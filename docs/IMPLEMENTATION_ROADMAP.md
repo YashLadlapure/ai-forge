@@ -4,8 +4,8 @@ Progress is gated by deliverables, tests and acceptance criteria — not dates. 
 
 | Phase | Branch | Scope (summary) | Status |
 |---|---|---|---|
-| 1 | feature/phase-01-foundation | Product, requirements, wireframes, architecture, DB/API design, standards | **Documentation complete — awaiting owner review** |
-| 2 | feature/phase-02-core-platform | App shell, auth, orgs, roles, projects, dashboard, notifications, audit | Not started |
+| 1 | feature/phase-01-foundation | Product, requirements, wireframes, architecture, DB/API design, standards | **Approved** |
+| 2 | feature/phase-02-core-platform | App shell, auth, orgs, roles, projects, dashboard, notifications, audit | **In review** — see [PHASE_2_DECISIONS](architecture/PHASE_2_DECISIONS.md) |
 | 3 | feature/phase-03-sdlc-workspace | Requirements→tasks, Kanban, sprints, methodologies, artifacts, versioning, handoff | Not started |
 | 4 | feature/phase-04-agent-framework | Provider interface, router, OpenAI, Ollama, orchestrator, agents 1–3, approvals | Not started |
 | 5 | feature/phase-05-custom-llm-rag | Dataset prep, LoRA/QLoRA, evaluation, inference, RAG | Not started (needs GPU/model decision D2) |
