@@ -1,5 +1,14 @@
 from app.models.ai import AgentRun, ModelCall, ModelConfig, ModelVersion
 from app.models.base import Base
+from app.models.engineering import (
+    GithubConnection,
+    GithubWebhookEvent,
+    GitLink,
+    RepositoryLink,
+    SecurityFinding,
+    TestCase,
+    TestExecution,
+)
 from app.models.governance import ActivityLog, AuditLog, Notification
 from app.models.identity import (
     Invitation,
@@ -23,6 +32,13 @@ from app.models.sdlc import (
 from app.models.workspace import Comment, Milestone, Sprint, WorkItem, WorkItemLink
 
 __all__ = [
+    "GithubConnection",
+    "GithubWebhookEvent",
+    "GitLink",
+    "RepositoryLink",
+    "SecurityFinding",
+    "TestCase",
+    "TestExecution",
     "ModelVersion",
     "RagChunk",
     "RagDocument",

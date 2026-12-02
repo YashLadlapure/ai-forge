@@ -20,6 +20,7 @@ class Perm(StrEnum):
     WORKFLOW_MANAGE = "workflow.manage"
     ARTIFACT_EDIT = "artifact.edit"
     ARTIFACT_APPROVE = "artifact.approve"
+    SECURITY_MANAGE = "security.manage"
 
 
 ORG_ROLES = ("org_admin", "org_member")
@@ -50,8 +51,17 @@ _PM = _CONTRIBUTOR | {
     Perm.WORKFLOW_MANAGE,
     Perm.ARTIFACT_APPROVE,
 }
+_SECURITY_ROLES = frozenset({"security_engineer", "devops_engineer"})
 PROJECT_ROLE_PERMS: dict[str, frozenset[Perm]] = {
-    role: (_PM if role == "project_manager" else _VIEW if role == "viewer" else _CONTRIBUTOR)
+    role: (
+        _PM | {Perm.SECURITY_MANAGE}
+        if role == "project_manager"
+        else _VIEW
+        if role == "viewer"
+        else _CONTRIBUTOR | {Perm.SECURITY_MANAGE}
+        if role in _SECURITY_ROLES
+        else _CONTRIBUTOR
+    )
     for role in PROJECT_ROLES
 }
 

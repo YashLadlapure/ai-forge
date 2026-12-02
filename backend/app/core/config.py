@@ -53,6 +53,13 @@ class Settings(BaseSettings):
     rag_chunk_overlap: int = 120
     max_upload_bytes: int = 5_000_000
 
+    # Encrypts stored integration credentials (GitHub tokens, webhook secrets). In development it
+    # falls back to the JWT secret; production must set its own value.
+    credential_encryption_key: SecretStr | None = None
+    github_api_url: str = "https://api.github.com"
+    osv_api_url: str = "https://api.osv.dev"
+    public_api_url: str = "http://localhost:8000"
+
     @model_validator(mode="after")
     def _reject_insecure_production(self) -> "Settings":
         if self.env == "production" and (
@@ -60,6 +67,13 @@ class Settings(BaseSettings):
         ):
             raise ValueError(
                 "AIFORGE_JWT_SECRET must be a unique value of 32+ characters in production"
+            )
+        if self.env == "production" and (
+            self.credential_encryption_key is None
+            or len(self.credential_encryption_key.get_secret_value()) < 32
+        ):
+            raise ValueError(
+                "AIFORGE_CREDENTIAL_ENCRYPTION_KEY must be 32+ characters in production"
             )
         if self.env == "production" and self.embedding_provider == "hash":
             raise ValueError("AIFORGE_EMBEDDING_PROVIDER must be openai or ollama in production")

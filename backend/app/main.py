@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api import ai, auth, engineering, org, projects, rag, sdlc, workspace
+from app.api import ai, auth, engineering, github, org, projects, rag, sdlc, workspace
 from app.core.config import get_settings
 from app.core.db import get_engine, get_session_factory
 from app.core.errors import register_exception_handlers
@@ -114,6 +114,7 @@ def create_app() -> FastAPI:
     api.include_router(ai.router)
     api.include_router(rag.router)
     api.include_router(engineering.router)
+    api.include_router(github.router)
     app.include_router(api)
 
     @app.get("/health/live", tags=["health"])
