@@ -48,8 +48,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             onClick={() => setOpen(false)}
             aria-current={active ? "page" : undefined}
             className={cx(
-              "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium",
-              active ? "bg-indigo-50 text-indigo-700" : "text-slate-700 hover:bg-slate-100",
+              "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium",
+              active ? "bg-white/80 text-indigo-700 shadow-sm" : "text-slate-700 hover:bg-white/50",
             )}
           >
             <Icon className="size-4" aria-hidden />
@@ -64,10 +64,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4">
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 glass-strong px-4">
         <button
-          className="rounded-md p-2 text-slate-700 hover:bg-slate-100 md:hidden"
+          className="rounded-md p-2 text-slate-700 hover:bg-white/60 md:hidden"
           aria-label={open ? "Close menu" : "Open menu"}
           onClick={() => setOpen((v) => !v)}
         >
@@ -81,15 +81,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span className="hidden text-sm text-slate-700 sm:inline">{user?.display_name}</span>
           <button
             onClick={signOut}
-            className="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
+            className="flex items-center gap-2 rounded-full px-3 py-1.5 text-sm text-slate-700 hover:bg-white/60"
           >
             <LogOut className="size-4" aria-hidden /> Sign out
           </button>
         </div>
       </header>
       <div className="flex">
-        <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white md:block md:min-h-[calc(100vh-3.5rem)]">{nav}</aside>
-        {open && <aside className="fixed inset-x-0 top-14 z-20 border-b border-slate-200 bg-white shadow md:hidden">{nav}</aside>}
+        <aside className="glass m-3 mr-0 hidden w-56 shrink-0 self-start rounded-2xl md:sticky md:top-[4.25rem] md:block">{nav}</aside>
+        {open && <aside className="fixed inset-x-0 top-14 z-20 glass-strong mx-3 mt-2 rounded-2xl md:hidden">{nav}</aside>}
         <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>

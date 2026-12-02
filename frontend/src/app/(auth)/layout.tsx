@@ -18,7 +18,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
     <div className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-md">
         <p className="mb-6 text-center text-2xl font-semibold text-slate-900">AI-FORGE</p>
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm">{children}</div>
+        <div className="glass-strong rounded-3xl p-7">{children}</div>
       </div>
     </div>
   );

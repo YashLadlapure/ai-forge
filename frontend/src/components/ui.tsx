@@ -9,10 +9,10 @@ const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ")
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
 const variants: Record<Variant, string> = {
-  primary: "bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-300",
-  secondary: "border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:text-slate-400",
+  primary: "bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 hover:bg-indigo-700 disabled:bg-indigo-300",
+  secondary: "border border-white/70 bg-white/60 text-slate-800 shadow-sm backdrop-blur hover:bg-white/80 disabled:text-slate-400",
   danger: "bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300",
-  ghost: "text-slate-700 hover:bg-slate-100",
+  ghost: "text-slate-700 hover:bg-white/60",
 };
 
 export function Button({
@@ -28,7 +28,7 @@ export function Button({
       {...rest}
       disabled={disabled || loading}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors",
+        "inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed",
         variants[variant],
         className,
@@ -41,7 +41,7 @@ export function Button({
 }
 
 const fieldBase =
-  "block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-indigo-600 focus:outline-none focus:ring-1 focus:ring-indigo-600 disabled:bg-slate-100";
+  "glass-field block w-full rounded-xl px-3 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 disabled:opacity-60";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input(
   { className, ...rest },
@@ -93,12 +93,12 @@ export function Field({
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <section className={cx("rounded-lg border border-slate-200 bg-white shadow-sm", className)}>{children}</section>;
+  return <section className={cx("glass rounded-2xl", className)}>{children}</section>;
 }
 
 export function CardHeader({ title, action }: { title: string; action?: ReactNode }) {
   return (
-    <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3">
+    <div className="flex items-center justify-between border-b border-white/60 px-5 py-3">
       <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
       {action}
     </div>
@@ -118,7 +118,7 @@ export function PageHeader({ title, description, action }: { title: string; desc
 }
 
 const tone = {
-  slate: "bg-slate-100 text-slate-700",
+  slate: "bg-slate-200/70 text-slate-700",
   green: "bg-emerald-100 text-emerald-800",
   amber: "bg-amber-100 text-amber-800",
   red: "bg-red-100 text-red-800",
@@ -182,7 +182,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
 export function FormError({ message }: { message?: string | null }) {
   if (!message) return null;
   return (
-    <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+    <div role="alert" className="rounded-md border border-red-200 bg-red-50/80 px-3 py-2 text-sm text-red-800">
       {message}
     </div>
   );
@@ -202,7 +202,7 @@ export function Pagination({
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (total <= pageSize) return null;
   return (
-    <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3 text-sm text-slate-600">
+    <div className="flex items-center justify-between border-t border-white/60 px-5 py-3 text-sm text-slate-600">
       <span>
         Page {page} of {pages} · {total} total
       </span>
@@ -237,8 +237,8 @@ export function ConfirmDialog({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4" role="presentation">
-      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-sm" role="presentation">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="glass-strong w-full max-w-md rounded-3xl p-6">
         <h2 id="confirm-title" className="text-base font-semibold text-slate-900">
           {title}
         </h2>

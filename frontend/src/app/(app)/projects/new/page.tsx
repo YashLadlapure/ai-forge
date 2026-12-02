@@ -150,7 +150,7 @@ export default function NewProjectPage() {
             </Button>
           </fieldset>
 
-          <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
+          <div className="flex justify-end gap-2 border-t border-white/60 pt-4">
             <Button type="button" variant="secondary" onClick={() => router.push("/projects")}>
               Cancel
             </Button>

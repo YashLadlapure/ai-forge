@@ -10,7 +10,7 @@ import type { Dashboard } from "@/lib/types";
 
 function Kpi({ title, value, href }: { title: string; value: number; href: string }) {
   return (
-    <Link href={href} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm hover:border-indigo-300">
+    <Link href={href} className="glass rounded-2xl p-4 transition hover:bg-white/80">
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{title}</p>
       <p className="mt-1 text-2xl font-semibold text-slate-900">{value}</p>
     </Link>

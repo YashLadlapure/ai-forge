@@ -95,7 +95,7 @@ export default function ObjectivesPage() {
   return (
     <form onSubmit={handleSubmit((v) => { setError(null); setSaved(false); save.mutate(v); })} noValidate>
       <Card className="space-y-5 p-5">
-        {!canEdit && <p className="rounded-md bg-slate-100 px-3 py-2 text-sm text-slate-700">You can view this project but only a project manager can edit it.</p>}
+        {!canEdit && <p className="rounded-xl bg-white/60 px-3 py-2 text-sm text-slate-700">You can view this project but only a project manager can edit it.</p>}
         <FormError message={error} />
         {saved && <p role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Saved.</p>}
         <fieldset disabled={!canEdit} className="space-y-5">
@@ -137,7 +137,7 @@ export default function ObjectivesPage() {
           </div>
         </fieldset>
         {canEdit && (
-          <div className="flex justify-between border-t border-slate-200 pt-4">
+          <div className="flex justify-between border-t border-white/60 pt-4">
             <Button type="button" variant="danger" onClick={() => setConfirmArchive(true)}>
               Archive project
             </Button>

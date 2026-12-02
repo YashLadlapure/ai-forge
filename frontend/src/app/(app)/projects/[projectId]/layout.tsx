@@ -38,7 +38,7 @@ export default function ProjectLayout({ children }: { children: React.ReactNode 
           <span className="text-sm text-slate-600">{methodologyLabel[p.methodology] ?? p.methodology}</span>
         </div>
       </div>
-      <nav aria-label="Project sections" className="mb-6 flex gap-1 overflow-x-auto border-b border-slate-200">
+      <nav aria-label="Project sections" className="mb-6 flex gap-1 overflow-x-auto border-b border-white/60">
         {TABS.map((t) => {
           const href = base + t.href;
           const active = t.href === "" ? pathname === base : pathname.startsWith(href);

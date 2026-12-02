@@ -42,7 +42,7 @@ function ProjectList() {
         }
       />
       <Card>
-        <div className="grid gap-3 border-b border-slate-200 p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 border-b border-white/60 p-4 sm:grid-cols-2 lg:grid-cols-5">
           <Input aria-label="Search projects" placeholder="Search name or key" value={search} onChange={(e) => reset(setSearch)(e.target.value)} />
           <Select aria-label="Status" value={status} onChange={(e) => reset(setStatus)(e.target.value)}>
             <option value="">All statuses</option>

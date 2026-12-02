@@ -119,7 +119,7 @@ function Members() {
           </ul>
         )}
         <form
-          className="flex flex-wrap items-end gap-2 border-t border-slate-200 pt-4"
+          className="flex flex-wrap items-end gap-2 border-t border-white/60 pt-4"
           onSubmit={(e) => { e.preventDefault(); setInvite(null); send.mutate(); }}
         >
           <Field label="Invite by email" htmlFor="invite-email">
@@ -142,7 +142,7 @@ function Members() {
               Email delivery is not set up yet, so share this code with them yourself. It is shown only once and expires{" "}
               {formatDateTime(invite.expires_at)}.
             </p>
-            <code className="mt-2 block break-all rounded bg-white px-2 py-1 font-mono text-xs">{invite.invite_token}</code>
+            <code className="mt-2 block break-all rounded-lg bg-white/80 px-2 py-1 font-mono text-xs">{invite.invite_token}</code>
           </div>
         )}
       </div>
@@ -167,7 +167,7 @@ function Audit() {
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+            <thead className="border-b border-white/60 text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-5 py-2">When</th>
                 <th className="px-5 py-2">Who</th>

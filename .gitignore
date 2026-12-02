@@ -42,3 +42,6 @@ uploads/
 Thumbs.db
 .idea/
 .vscode/
+
+# local tooling
+.impeccable/

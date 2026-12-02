@@ -94,7 +94,7 @@ export default function MembersPage() {
           ))}
         </ul>
         {manage && (
-          <div className="flex flex-wrap items-end gap-2 border-t border-slate-200 pt-4">
+          <div className="flex flex-wrap items-end gap-2 border-t border-white/60 pt-4">
             <div>
               <label htmlFor="new-user" className="mb-1 block text-xs font-medium text-slate-700">Add person</label>
               <Select id="new-user" value={newUser} onChange={(e) => setNewUser(e.target.value)} className="w-64">
