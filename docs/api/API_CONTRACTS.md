@@ -37,27 +37,64 @@ Status: Phase 1 design contract. Endpoints are implemented per phase; FastAPI wi
 | GET | /notifications; POST /notifications/{id}/read, /notifications/read-all | Notifications |
 | GET | /org/audit-logs | Admin audit log |
 
-### Planning & workspace (Phase 3)
-`/projects/{pid}/requirements`, `/epics`, `/stories`, `/tasks` (+ `/tasks/{id}/subtasks`, `/comments`, `/dependencies`), `/sprints` (+ `/sprints/{id}/start|complete|items`), `/backlog` (rank), `/board`, `/milestones` — standard CRUD + list filters.
-`/methodologies` (templates), `/projects/{pid}/workflow` (GET/PATCH), `/workflow/stages/{id}/transition` (POST), `/workflow/readiness` (GET), `/workflow/history`.
-`/projects/{pid}/artifacts` (list/filter by type, phase, status), `/artifacts/{id}`, `/artifacts/{id}/versions`, `/artifacts/{id}/versions/{n}`, `/artifacts/{id}/diff?from=&to=`, `/artifacts/{id}/revisions` (POST create revision), `/artifacts/{id}/submit` (POST), `/artifacts/{id}/relationships`, `/artifacts/{id}/impact` (GET), `/projects/{pid}/documents` (upload multipart, list, download).
+### Planning & workspace (Phase 3, implemented)
+Work items are one resource: requirements, epics, stories, tasks, subtasks and bugs share `/work-items` and are told apart by `type`. Parent rules: subtask under story/task/bug; story under epic; task/bug under epic or story; requirement and epic are top level.
 
-### Approvals (Phase 3 gates; full in Phase 4)
-| GET | /approvals?status=&assigned_to=me&project= | Queue |
-| GET | /approvals/{id} | Detail with original, proposed, diff, rationale, evidence, affected, provenance |
-| POST | /approvals/{id}/approve | `{ "comments": "…" }` → applies transactionally; 409 if stale |
-| POST | /approvals/{id}/edit-approve | `{ "edited_content": {…}, "comments": "…" }` |
-| POST | /approvals/{id}/reject | `{ "comments": "…" }` required |
-| POST | /approvals/{id}/request-revision | `{ "comments": "…" }` |
+| Method | Path | Notes |
+|---|---|---|
+| GET/POST | /projects/{pid}/work-items | Filters: type, status, assignee_id, sprint_id, parent_id, milestone_id, q, backlog, sort, page, page_size |
+| GET/PATCH/DELETE | /projects/{pid}/work-items/{id} | PATCH needs `row_version` (409 `stale_version`); `clear: [field]` unsets optional fields |
+| POST | /projects/{pid}/work-items/{id}/move | Reorder by rank (`before_id`/`after_id`) and/or change status |
+| GET/POST/DELETE | /projects/{pid}/work-items/{id}/links[/{lid}] | `blocks`, `relates`, `duplicates`; cycles in `blocks` are rejected |
+| GET/POST | /projects/{pid}/work-items/{id}/comments | |
+| GET | /projects/{pid}/board?sprint_id= | Columns come from the methodology template |
+| GET/POST/PATCH | /projects/{pid}/sprints[/{id}] | Plus POST `/start`, `/complete`, `/items`, `/items/remove` |
+| GET/POST/PATCH | /projects/{pid}/milestones[/{id}] | |
+| GET | /projects/{pid}/overview | Work, sprint, milestone, artifact and approval aggregates |
 
-### AI (Phase 4+)
-| GET | /agents | Registry (definitions, availability) |
-| POST | /projects/{pid}/agents/{agent_key}/runs | `{ "task", "input_artifact_ids", "params", "model_hint" }` → 202 `{ job_id, run_id }` |
-| GET | /projects/{pid}/agent-runs, /agent-runs/{id} | History, output, provenance, usage |
-| GET | /models, /models/{id}/health; POST /models/{id}/check | Registered models and availability |
-| PUT | /org/model-configurations/{id} | Provider/model config (admin) — no secrets in responses |
-| POST | /evaluations, GET /evaluations/{id} | Model comparison runs (async) |
-| GET | /jobs/{id} | Job status |
+### Workflow and artifacts (Phase 3, implemented)
+| Method | Path | Notes |
+|---|---|---|
+| GET | /projects/{pid}/workflow | Stages with readiness checklist and methodology columns |
+| POST | /projects/{pid}/workflow/stages/{sid}/transition | `{ "action": "start|complete|reopen", "note" }`; 422 `not_ready` lists unmet criteria |
+| GET | /projects/{pid}/workflow/history | Transition log |
+| GET/POST | /projects/{pid}/artifacts | List filters: type, status, stage_key, q |
+| GET/PATCH/DELETE | /projects/{pid}/artifacts/{id} | DELETE archives |
+| POST | /projects/{pid}/artifacts/{id}/revisions | `{ base_version, content, change_note }`; 409 if `base_version` is stale |
+| GET | /projects/{pid}/artifacts/{id}/versions[/{n}] | Immutable versions |
+| GET | /projects/{pid}/artifacts/{id}/diff?from=&to= | Unified text diff |
+| POST | /projects/{pid}/artifacts/{id}/submit | Requests approval of the current version |
+| GET/POST/DELETE | /projects/{pid}/artifacts/{id}/relationships[/{rid}] | `derived_from`, `implements`, `verifies`, `relates` |
+| GET/PUT | /projects/{pid}/artifacts/{id}/permissions | Owner and project managers only; PUT replaces the rule list |
+| GET/POST | /projects/{pid}/artifacts/{id}/comments | |
+
+### Approvals (Phase 3 gates implemented; agent proposals in Phase 4)
+| Method | Path | Notes |
+|---|---|---|
+| GET | /approvals?status=&project_id= | Queue, limited to artifacts the caller can view |
+| GET | /approvals/{id} | Detail |
+| POST | /approvals/{id}/approve | `{ "comments" }` optional; 409 if the version is superseded |
+| POST | /approvals/{id}/reject | `comments` required |
+| POST | /approvals/{id}/request-revision | `comments` required |
+| POST | /approvals/{id}/edit-approve | Phase 4, agent proposals only |
+
+### AI (Phase 4, implemented)
+| Method | Path | Notes |
+|---|---|---|
+| GET | /ai/providers | Provider availability (`openai`, `ollama`, `demo`); never returns keys |
+| GET/POST | /ai/models | Registered models; POST is org admin only |
+| PATCH/DELETE | /ai/models/{id} | Admin: label, temperature, enabled, default |
+| GET | /projects/{pid}/agents | Registry with `can_run` for the caller |
+| POST | /projects/{pid}/agents/{key}/runs | `{ task, input_artifact_ids, target_artifact_id?, feedback?, model_id?, stage_key?, title?, submit_for_approval }` → 202 run (status `queued`) |
+| GET | /projects/{pid}/agent-runs[/{id}] | Requester and project managers only; detail includes validated output and per-call records |
+| POST | /projects/{pid}/agent-runs/{id}/cancel | Queued or running runs |
+| GET | /projects/{pid}/artifacts/{id}/provenance | Runs that produced versions of the artifact |
+
+Run statuses: `queued`, `running`, `succeeded`, `failed`, `cancelled`. Clients poll the run.
+
+### AI (later phases)
+| GET | /models/{id}/health | Phase 5+ |
+| POST | /evaluations, GET /evaluations/{id} | Model comparison runs (Phase 8) |
 
 ### RAG / ML (Phase 5–6)
 `POST /projects/{pid}/rag/search` (permission-filtered, returns chunks + source refs), `POST /projects/{pid}/rag/ingest` (202 job), `GET /projects/{pid}/rag/status`; `POST /projects/{pid}/ml/predict/{effort|risk|defect}` (returns `{status: "model_not_trained"}` honestly), `GET /ml/models`, `POST /ml/models/{id}/evaluate`.
@@ -98,3 +135,55 @@ Status: Phase 1 design contract. Endpoints are implemented per phase; FastAPI wi
 
 ## 4. Versioning and change policy
 Breaking changes require `/api/v2`. Additive changes allowed in v1. Each phase's PR updates this file and the generated OpenAPI snapshot.
+
+## Phase 5: project memory and model versions
+
+All routes are under `/api/v1`. Errors use the standard shape.
+
+| Method and path | Purpose | Who |
+|---|---|---|
+| `GET /projects/{pid}/rag/status` | Indexed documents, chunks, pending documents, embedding model | project member |
+| `POST /projects/{pid}/rag/search` | `{query, k (1-20), approved_only}` → passages `{artifact_id, artifact_title, version, heading, text, score}` | project member; results limited to artifacts the caller can view |
+| `POST /projects/{pid}/rag/reindex` | Rebuild the index | project manager |
+| `POST` / `GET /projects/{pid}/rag/evaluations` | Run or list retrieval evaluations `{cases: [{question, expected_artifact_ids}], k, approved_only}` → `recall_at_k`, `mrr`, per-case detail | project manager |
+| `POST /projects/{pid}/documents` | Multipart `file` (txt, md, pdf, docx; 5 MB), `type`, optional `title`, `stage_key` → draft artifact | contributor roles |
+| `GET /ai/model-versions`, `POST /ai/model-versions` | List or register a fine-tuned model version | list: org member; register: org admin |
+| `PATCH /ai/model-versions/{id}` | Change `status`, `eval_metrics`, `artifact_uri`, `notes`. `candidate` and `promoted` need `eval_metrics` (400 `evaluation_required`) | org admin |
+
+Agent run requests accept `use_project_memory` (default true); run responses include `use_memory` and `context_refs`.
+
+## Phase 6: engineering agents and intelligence
+
+| Method and path | Purpose | Who |
+|---|---|---|
+| `POST /projects/{pid}/agents/{key}/runs` | New agent keys: `coding`, `testing`, `security`, `documentation`, `devops`, `monitoring` (same request and response as Phase 4) | roles listed per agent; project managers may run all |
+| `GET /projects/{pid}/engineering/metrics` | Open and finished items, bugs, cycle time, sprint delivery, at-risk items (two or more warning signs), approval waits, agent usage, artifacts by status | project member; artifact figures and agent runs respect the caller's visibility |
+| `GET /projects/{pid}/engineering/impact?entity=work_item\|artifact&id=` | What depends on the item, with relation, depth and a review flag | project member; hidden artifacts return 404 or are omitted |
+| `GET /projects/{pid}/work-items/{id}/predictions` | `effort`, `defect` and `late` predictions with evidence: examples used, leave-one-out error versus baseline, nearest finished items, `reliable` and `available` flags | project member |
+
+New artifact types: `code_proposal`, `security_report`, `documentation`, `devops_plan`, `health_report`.
+
+## Phase 7: quality, security scans and GitHub
+| Method and path | Purpose | Who |
+|---|---|---|
+| `GET/PUT/DELETE /integrations/github` | Status; save a read-only token (validated against GitHub); disconnect | PUT, DELETE: org admin |
+| `GET /integrations/github/repos` | Repositories the token can read | org admin |
+| `GET/POST /projects/{pid}/repositories`, `DELETE …/{id}` | Linked repositories. Create returns `webhook_secret` and `webhook_url` once | create and delete need project edit |
+| `GET/POST /projects/{pid}/work-items/{id}/git-links`, `DELETE …/{link_id}` | Branch, commit or pull request links `{repository_id, kind, ref}` | add and remove need work edit |
+| `POST /webhooks/github` | GitHub deliveries; HMAC `X-Hub-Signature-256`; every failure is 401 `invalid_signature` | public |
+| `GET /projects/{pid}/quality/summary` | Coverage, results, pass rate, open bugs, failing CI links, security counts (only for security managers) | project member |
+| `GET/POST /projects/{pid}/test-cases` (filters `status`, `result`, `requirement_id`), `PATCH …/{id}`, `POST …/import {run_id}` | Test cases; import from a succeeded Testing run (idempotent) | read: member; write: work edit |
+| `GET/POST /projects/{pid}/test-cases/{id}/executions` | History; record `{result, notes, build_ref, create_bug}` | read: member; write: work edit |
+| `GET /projects/{pid}/security/findings` (filters `status`, `severity`), `PATCH …/{id} {status, note}` | Findings and triage; accepted risk and false positive need a note | `SECURITY_MANAGE` |
+| `POST /projects/{pid}/security/scans/secrets`, `POST …/dependencies {filename, content}` | Run a scan; returns `{scanned, new, reopened, existing, skipped, note}` | `SECURITY_MANAGE` |
+
+## Phase 8: analytics and deployments
+| Method and path | Purpose | Who |
+|---|---|---|
+| `GET /projects/{pid}/analytics` | Eight weekly buckets (work created and finished, tests passed and failed), totals, pass rate, agent usage with approval rate (90 days), open findings by severity (null without `SECURITY_MANAGE`), prediction readiness, 30-day delivery health | project member |
+| `GET /org/analytics?days=` (7 to 365) | The same kinds of figures across the caller's own projects, plus project counts by status and health | any member |
+| `GET /org/analytics/models?days=` | Per model: calls, error and invalid-output rates, average and p95 latency, tokens, approved and rejected drafts; fine-tuned versions with evaluation metrics; a caveat note | org admin |
+| `GET /projects/{pid}/deployments?environment=&page=&page_size=` | Recorded deployments, newest first | project member |
+| `POST /projects/{pid}/deployments` | Record `{environment, version, status, git_ref, notes, deployed_at?}`; environment `development|staging|production`, status `succeeded|failed|rolled_back` | `DEPLOY_RECORD` |
+| `GET /projects/{pid}/deployments/summary?days=&environment=` | Frequency, change failure rate, mean time to restore, state of each environment | project member |
+

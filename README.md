@@ -4,8 +4,8 @@ AI-powered end-to-end SDLC automation and project management platform: one organ
 
 ## Status
 
-**Phase 1 — Product, Requirements and Architecture Foundation** (documentation and design only).
-No application code exists yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) for the eight-phase plan and current status.
+**Phase 8 — Analytics, deployment and release** (in review): analytics across projects and the organization, a model comparison dashboard, deployment records with delivery-health figures, production Docker images and Compose file, backup and restore scripts and a deployment guide. Built on **Phase 7 — Quality, security scans and GitHub** (in review): test cases and results, secret and dependency scans with triage, a read-only GitHub integration with signed webhooks that links pull requests and CI state to work items, and a CI workflow. Built on **Phase 6 — Engineering agents and intelligence** (in review): coding, testing, security, documentation, DevOps and monitoring agents (text proposals only), an engineering dashboard, change-impact analysis and self-testing effort, bug-risk and lateness predictions. Built on **Phase 5 — Custom LLM and project memory** (in review): permission-aware retrieval over approved project documents with pgvector, document import, retrieval evaluation, agents grounded on project memory, a registry for fine-tuned models, and a dataset, QLoRA and evaluation pipeline in `model-training/` (no model has been trained yet). Built on **Phase 4 — AI agent framework and model integrations** (in review): OpenAI and Ollama providers behind a model router, an agent registry, background runs with history and provenance, and the Requirements, Planning and Architecture agents whose drafts go through human approval. Built on **Phase 3** (project workspace and adaptive SDLC): backlog, board, sprints, milestones, requirements, methodology-specific workflows with exit criteria, versioned artifacts and approval gates, on top of the Phase 2 platform (sign-in, organizations, roles, projects, dashboard, audit log).
+The remaining agents, RAG, the custom model and GitHub arrive in later phases. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) for the eight-phase plan and current status.
 
 ## Documentation index
 
@@ -17,6 +17,7 @@ No application code exists yet. See [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEM
 | Database | [DATABASE_DESIGN](docs/database/DATABASE_DESIGN.md) |
 | API | [API_CONTRACTS](docs/api/API_CONTRACTS.md) |
 | Security | [SECURITY_ARCHITECTURE](docs/security/SECURITY_ARCHITECTURE.md) |
+| Start here | [PROJECT_GUIDE](docs/PROJECT_GUIDE.md) — how it works, phase by phase, with each decision |
 | Engineering | [DEVELOPMENT_GUIDELINES](docs/DEVELOPMENT_GUIDELINES.md), [TESTING_STRATEGY](docs/testing/TESTING_STRATEGY.md) |
 
 Documents for later phases (RAG, ML, deployment, etc.) are created in the phase that implements them.
@@ -27,4 +28,4 @@ Documents for later phases (RAG, ML, deployment, etc.) are created in the phase 
 
 ## Setup
 
-Nothing to run yet. Copy `.env.example` to `.env` when Phase 2 begins. Never commit `.env`.
+Follow [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md). Copy `.env.example` to `.env` and never commit it.

@@ -1,0 +1,31 @@
+# Local development services. Application containers (backend, frontend, worker) are added in later phases.
+# Credentials here are for local development only; production uses managed secrets.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: aiforge
+      POSTGRES_PASSWORD: ${AIFORGE_DB_PASSWORD:-change-me}
+      POSTGRES_DB: aiforge
+    ports:
+      - "127.0.0.1:${AIFORGE_DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aiforge -d aiforge"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

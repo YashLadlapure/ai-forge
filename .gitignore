@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+!.env.production.example
+backups/
 *.pem
 *.key
 secrets/
@@ -42,3 +44,12 @@ uploads/
 Thumbs.db
 .idea/
 .vscode/
+
+# local tooling
+.impeccable/
+frontend/AGENTS.md
+frontend/CLAUDE.md
+
+# Small hand-written sample used only by tests and smoke runs
+!model-training/datasets/sample/
+!model-training/datasets/sample/*.jsonl

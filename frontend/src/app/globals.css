@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  --foreground: #1d1d1f;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Soft colour field that the glass panels blur and tint. Fixed so it stays still while content scrolls. */
+body {
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  background-color: #eef1fb;
+  background-image:
+    radial-gradient(60rem 40rem at 8% -10%, rgba(129, 140, 248, 0.55), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 0%, rgba(56, 189, 248, 0.45), transparent 60%),
+    radial-gradient(54rem 40rem at 70% 105%, rgba(244, 114, 182, 0.35), transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass,
+.glass-strong,
+.glass-field {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+}
+
+.glass-strong {
+  background: var(--glass-bg-strong);
+}
+
+.glass-field {
+  background: rgba(255, 255, 255, 0.7);
+  border-color: rgba(100, 116, 139, 0.35);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* Without blur support or when the user asks for less transparency, keep text readable on near-opaque panels. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-strong,
+  .glass-field {
+    background: rgba(255, 255, 255, 0.95);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-strong,
+  .glass-field {
+    background: #ffffff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

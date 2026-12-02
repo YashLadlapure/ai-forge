@@ -89,9 +89,31 @@ erDiagram
 | Phase | Tables |
 |---|---|
 | 2 | organizations, users, organization_members, roles/permissions, refresh/reset tokens, invitations, projects, project_members, audit_logs, activity_logs, notifications |
-| 3 | methodologies, workflow_*, requirements, epics, user_stories, tasks, subtasks, sprints, dependencies, comments, milestones, artifacts*, documents, jobs |
-| 4 | agent_*, model_*, approval_* (approval engine may start in 3 for gates) |
+| 3 (built, migration 0002) | work_items (all item types), work_item_links, comments, sprints, milestones, workflow_stages, workflow_events, artifacts, artifact_versions, artifact_relationships, artifact_permissions, approval_requests; `projects.item_counter`. Methodology templates live in code. Not built: documents (uploads), jobs. |
+| 4 (built, migration 0003) | model_configs, agent_runs, model_calls. Agent proposals reuse `artifacts` and `approval_requests`; no separate proposal table. |
 | 5 | document_chunks, ML/model registry additions |
 | 6 | test_*, defects, security_findings, ml_* |
 | 7 | github_* , webhook events |
 | 8 | releases, deployments, analytics views |
+
+## Phase 5 additions (migration 0004)
+- `rag_documents` (organization, project, artifact, version, content hash, embed model, indexed_at) unique per (artifact, version).
+- `rag_chunks` (document, ordinal, heading, text, `embedding` vector(768); JSON on SQLite). Cosine search uses pgvector on PostgreSQL.
+- `rag_evaluations` (project, k, approved_only, embed model, case count, recall_at_k, mrr, cases JSON).
+- `model_versions` (organization, name, version, base model, license, status, training config, dataset card, eval metrics, artifact URI, notes).
+- `agent_runs.use_memory`, `agent_runs.context_refs`. PostgreSQL gets the `vector` extension.
+
+## Phase 6 additions (migration 0005)
+- `work_items.completed_at` (nullable): set when an item enters the final column, cleared on reopen. Items completed before this column existed stay NULL.
+
+## Phase 7 additions (migration 0006)
+- `github_connections` (one per organization: account login, encrypted token, created by).
+- `repository_links` (project, `repo_full_name`, default branch, encrypted webhook secret).
+- `github_webhook_events` (unique `delivery_id`, event, repository, matched item count) for de-duplication.
+- `git_links` (work item, repository link, kind branch|commit|pull_request, ref, title, url, state, head sha, CI state, source manual|webhook).
+- `test_cases` (project, optional requirement, title, kind, preconditions, steps, expected, status, source, latest result), `test_executions` (case, result, notes, build ref, optional bug, executed by).
+- `security_findings` (project, source secret_scan|dependency_scan, severity, title, location, detail without secrets, unique fingerprint per project, status, note).
+
+## Phase 8 additions (migration 0007)
+- `deployments` (project, environment development|staging|production, version, status succeeded|failed|rolled_back, git ref, notes, `deployed_at`, created by). Indexed on project and time.
+
