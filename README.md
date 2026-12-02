@@ -17,6 +17,7 @@ The remaining agents, RAG, the custom model and GitHub arrive in later phases. S
 | Database | [DATABASE_DESIGN](docs/database/DATABASE_DESIGN.md) |
 | API | [API_CONTRACTS](docs/api/API_CONTRACTS.md) |
 | Security | [SECURITY_ARCHITECTURE](docs/security/SECURITY_ARCHITECTURE.md) |
+| Start here | [PROJECT_GUIDE](docs/PROJECT_GUIDE.md) — how it works, phase by phase, with each decision |
 | Engineering | [DEVELOPMENT_GUIDELINES](docs/DEVELOPMENT_GUIDELINES.md), [TESTING_STRATEGY](docs/testing/TESTING_STRATEGY.md) |
 
 Documents for later phases (RAG, ML, deployment, etc.) are created in the phase that implements them.
