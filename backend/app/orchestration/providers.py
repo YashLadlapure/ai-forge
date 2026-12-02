@@ -68,6 +68,8 @@ def _http_error(provider: str, exc: Exception) -> ProviderError:
 
 class OpenAIProvider:
     name = "openai"
+    _key_required = True
+    _token_param = "max_completion_tokens"  # noqa: S105 - request field name, not a secret
 
     def __init__(self, settings: Settings) -> None:
         self._key = settings.openai_api_key.get_secret_value() if settings.openai_api_key else None
@@ -80,12 +82,12 @@ class OpenAIProvider:
         return ProviderStatus(self.name, True, True, "API key configured (not verified)")
 
     def generate(self, req: GenerateRequest) -> GenerateResult:
-        if not self._key:
-            raise ProviderError("OpenAI API key is not configured", transient=False)
+        if self._key_required and not self._key:
+            raise ProviderError(f"{self.name} API key is not configured", transient=False)
         body = {
             "model": req.model,
             "temperature": req.temperature,
-            "max_completion_tokens": req.max_tokens,
+            self._token_param: req.max_tokens,
             "messages": [
                 {"role": "system", "content": req.system},
                 {"role": "user", "content": req.user},
@@ -96,7 +98,7 @@ class OpenAIProvider:
             r = httpx.post(
                 f"{self._base}/chat/completions",
                 json=body,
-                headers={"Authorization": f"Bearer {self._key}"},
+                headers={"Authorization": f"Bearer {self._key}"} if self._key else {},
                 timeout=self._timeout,
             )
             r.raise_for_status()
@@ -112,8 +114,38 @@ class OpenAIProvider:
             raise (
                 _http_error(self.name, exc)
                 if isinstance(exc, httpx.HTTPError)
-                else ProviderError("OpenAI returned an unexpected response", transient=False)
+                else ProviderError(f"{self.name} returned an unexpected response", transient=False)
             ) from None
+
+
+class CustomProvider(OpenAIProvider):
+    """Your own fine-tuned model behind any OpenAI-compatible server (vLLM, llama.cpp, Ollama)."""
+
+    name = "custom"
+    _key_required = False
+    _token_param = "max_tokens"  # noqa: S105 - request field name, not a secret
+
+    def __init__(self, settings: Settings) -> None:
+        key = settings.custom_llm_api_key
+        self._key = key.get_secret_value() if key else None
+        self._base = settings.custom_llm_base_url.rstrip("/")
+        self._timeout = settings.ai_timeout_seconds
+
+    def status(self) -> ProviderStatus:
+        if not self._base:
+            return ProviderStatus(self.name, False, False, "AIFORGE_CUSTOM_LLM_BASE_URL is not set")
+        try:
+            r = httpx.get(f"{self._base}/models", timeout=3.0)
+            r.raise_for_status()
+            names = [m["id"] for m in r.json().get("data", [])]
+            return ProviderStatus(self.name, True, True, "Reachable", names)
+        except (httpx.HTTPError, KeyError, ValueError):
+            return ProviderStatus(self.name, True, False, "The inference server did not answer")
+
+    def generate(self, req: GenerateRequest) -> GenerateResult:
+        if not self._base:
+            raise ProviderError("The custom model server is not configured", transient=False)
+        return super().generate(req)
 
 
 class OllamaProvider:
@@ -203,6 +235,7 @@ def build_providers(settings: Settings) -> dict[str, LLMProvider]:
     providers: dict[str, LLMProvider] = {
         "openai": OpenAIProvider(settings),
         "ollama": OllamaProvider(settings),
+        "custom": CustomProvider(settings),
     }
     if settings.enable_demo_provider and settings.env != "production":
         providers["demo"] = DemoProvider()

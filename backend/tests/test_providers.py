@@ -101,7 +101,7 @@ def test_ollama_status_when_server_is_down(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_demo_provider_is_never_built_in_production() -> None:
-    prod = Settings(env="production", jwt_secret="x" * 40)
+    prod = Settings(env="production", jwt_secret="x" * 40, embedding_provider="openai")
     assert "demo" not in build_providers(prod)
     assert "demo" in build_providers(Settings(env="development"))
     assert DemoProvider().status().available is True

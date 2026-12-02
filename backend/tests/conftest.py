@@ -29,6 +29,9 @@ def engine() -> Iterator[Engine]:
     # every test is slow and unreliable through Docker Desktop's port proxy on Windows.
     url = os.environ.get("AIFORGE_TEST_DB_URL", "sqlite+pysqlite:///:memory:")
     eng = make_engine(url)
+    if eng.dialect.name == "postgresql":
+        with eng.begin() as conn:
+            conn.exec_driver_sql("CREATE EXTENSION IF NOT EXISTS vector")
     Base.metadata.drop_all(eng)
     Base.metadata.create_all(eng)
     yield eng

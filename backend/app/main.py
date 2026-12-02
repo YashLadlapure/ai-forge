@@ -11,7 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api import ai, auth, org, projects, sdlc, workspace
+from app.api import ai, auth, org, projects, rag, sdlc, workspace
 from app.core.config import get_settings
 from app.core.db import get_engine, get_session_factory
 from app.core.errors import register_exception_handlers
@@ -71,7 +71,12 @@ def create_app() -> FastAPI:
         request_id_var.set(rid)
         client_ip_var.set(request.client.host if request.client else None)
         length = request.headers.get("content-length")
-        if length and length.isdigit() and int(length) > settings.max_request_bytes:
+        limit = (
+            settings.max_upload_bytes + 100_000
+            if request.url.path.endswith("/documents")
+            else settings.max_request_bytes
+        )
+        if length and length.isdigit() and int(length) > limit:
             return JSONResponse(
                 {
                     "error": {
@@ -107,6 +112,7 @@ def create_app() -> FastAPI:
     api.include_router(workspace.router)
     api.include_router(sdlc.router)
     api.include_router(ai.router)
+    api.include_router(rag.router)
     app.include_router(api)
 
     @app.get("/health/live", tags=["health"])

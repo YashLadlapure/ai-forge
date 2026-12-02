@@ -9,7 +9,7 @@ from app.agents.registry import AgentDefinition, all_agents, get_agent
 from app.core.deps import AuthContext
 from app.core.errors import bad_request, conflict, forbidden, not_found
 from app.core.permissions import Perm
-from app.models import AgentRun, ModelCall, ModelConfig, User, WorkflowStage
+from app.models import AgentRun, ModelCall, ModelConfig, ModelVersion, User, WorkflowStage
 from app.models.base import utcnow
 from app.orchestration.providers import ProviderStatus
 from app.orchestration.runner import get_router
@@ -19,6 +19,9 @@ from app.schemas.ai import (
     ModelCreate,
     ModelOut,
     ModelUpdate,
+    ModelVersionCreate,
+    ModelVersionOut,
+    ModelVersionUpdate,
     ProvenanceOut,
     ProviderOut,
     RunCreate,
@@ -250,6 +253,8 @@ def _out(ctx: AuthContext, runs: list[AgentRun], detail: bool = False) -> list[R
                 created_at=r.created_at,
                 started_at=r.started_at,
                 finished_at=r.finished_at,
+                use_memory=r.use_memory,
+                context_refs=r.context_refs if detail else None,
                 output=r.output if detail else None,
                 calls=[ModelCallOut.model_validate(c) for c in calls.get(r.id, [])]
                 if detail
@@ -309,6 +314,7 @@ def create_run(ctx: AuthContext, project_id: uuid.UUID, agent_key: str, body: Ru
         title=body.title,
         requested_model_id=body.model_id,
         submit_for_approval=body.submit_for_approval,
+        use_memory=body.use_project_memory,
     )
     s.add(run)
     s.flush()
@@ -440,3 +446,92 @@ def fail_interrupted(session: Session) -> int:
         r.finished_at = utcnow()
     session.commit()
     return len(rows)
+
+
+# ---- fine-tuned model versions ---------------------------------------------------------------
+
+
+def list_model_versions(ctx: AuthContext) -> list[ModelVersionOut]:
+    rows = ctx.session.scalars(
+        select(ModelVersion)
+        .where(ModelVersion.organization_id == ctx.org_id)
+        .order_by(ModelVersion.created_at.desc())
+    ).all()
+    return [ModelVersionOut.model_validate(r) for r in rows]
+
+
+def create_model_version(ctx: AuthContext, body: ModelVersionCreate) -> ModelVersionOut:
+    _require_admin(ctx)
+    s = ctx.session
+    if s.scalar(
+        select(ModelVersion.id).where(
+            ModelVersion.organization_id == ctx.org_id,
+            ModelVersion.name == body.name.strip(),
+            ModelVersion.version == body.version.strip(),
+        )
+    ):
+        raise conflict("This model version is already registered", "version_exists")
+    row = ModelVersion(
+        organization_id=ctx.org_id,
+        name=body.name.strip(),
+        version=body.version.strip(),
+        base_model=body.base_model.strip(),
+        license=body.license.strip(),
+        training_config=body.training_config,
+        dataset_card=body.dataset_card,
+        artifact_uri=body.artifact_uri.strip(),
+        notes=body.notes,
+        created_by=ctx.user.id,
+    )
+    s.add(row)
+    s.flush()
+    record_audit(
+        s,
+        org_id=ctx.org_id,
+        actor_id=ctx.user.id,
+        action="ai.model_version_registered",
+        entity_type="model_version",
+        entity_id=row.id,
+        after={"name": row.name, "version": row.version, "base_model": row.base_model},
+    )
+    s.commit()
+    return ModelVersionOut.model_validate(row)
+
+
+def update_model_version(
+    ctx: AuthContext, version_id: uuid.UUID, body: ModelVersionUpdate
+) -> ModelVersionOut:
+    _require_admin(ctx)
+    row = ctx.session.scalar(
+        select(ModelVersion).where(
+            ModelVersion.id == version_id, ModelVersion.organization_id == ctx.org_id
+        )
+    )
+    if row is None:
+        raise not_found("Model version")
+    data = body.model_dump(exclude_unset=True)
+    if data.get("eval_metrics") is not None:
+        row.eval_metrics = data["eval_metrics"]
+    if data.get("artifact_uri") is not None:
+        row.artifact_uri = data["artifact_uri"].strip()
+    if data.get("notes") is not None:
+        row.notes = data["notes"]
+    if data.get("status"):
+        # A model is promoted on the strength of a recorded evaluation, never on a claim.
+        if data["status"] in ("candidate", "promoted") and not row.eval_metrics:
+            raise bad_request(
+                "Record evaluation results before marking this version a candidate or promoting it",
+                "evaluation_required",
+            )
+        row.status = data["status"]
+    record_audit(
+        ctx.session,
+        org_id=ctx.org_id,
+        actor_id=ctx.user.id,
+        action="ai.model_version_updated",
+        entity_type="model_version",
+        entity_id=row.id,
+        after={k: v for k, v in data.items() if k != "eval_metrics"},
+    )
+    ctx.session.commit()
+    return ModelVersionOut.model_validate(row)

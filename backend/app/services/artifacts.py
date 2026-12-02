@@ -132,6 +132,21 @@ def _editable(a: Access, project_id: uuid.UUID, artifact_id: uuid.UUID) -> Artif
     return art
 
 
+def viewable_artifact_ids(ctx: AuthContext, project_id: uuid.UUID) -> set[uuid.UUID]:
+    """Ids of the active artifacts in a project that the caller may view (deny rules applied)."""
+    a = _access(ctx, project_id)
+    arts = ctx.session.scalars(
+        select(Artifact).where(
+            Artifact.project_id == project_id,
+            Artifact.organization_id == ctx.org_id,
+            Artifact.deleted_at.is_(None),
+            Artifact.status != "archived",
+        )
+    ).all()
+    rules = _rules(ctx, [x.id for x in arts])
+    return {x.id for x in arts if _allowed(a, x, rules.get(x.id, []), "view")}
+
+
 def _names(ctx: AuthContext, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
     if not ids:
         return {}

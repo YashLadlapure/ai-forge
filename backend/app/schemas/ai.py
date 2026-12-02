@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from app.schemas.common import ORMModel
 
-Provider = Literal["openai", "ollama", "demo"]
+Provider = Literal["openai", "ollama", "custom", "demo"]
 
 
 class ProviderOut(BaseModel):
@@ -61,6 +61,7 @@ class RunCreate(BaseModel):
     stage_key: str | None = Field(default=None, max_length=40)
     title: str | None = Field(default=None, min_length=2, max_length=200)
     submit_for_approval: bool = True
+    use_project_memory: bool = True
 
 
 class ModelCallOut(ORMModel):
@@ -97,7 +98,9 @@ class RunOut(BaseModel):
     created_at: datetime
     started_at: datetime | None
     finished_at: datetime | None
+    use_memory: bool = False
     # Detail only
+    context_refs: list[dict[str, object]] | None = None
     output: dict[str, object] | None = None
     calls: list[ModelCallOut] | None = None
 
@@ -110,4 +113,37 @@ class ProvenanceOut(BaseModel):
     model: str | None
     prompt_version: str | None
     requested_by_name: str
+    created_at: datetime
+
+
+class ModelVersionCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    version: str = Field(min_length=1, max_length=40)
+    base_model: str = Field(min_length=2, max_length=200)
+    license: str = Field(min_length=2, max_length=120)
+    training_config: dict[str, object] = Field(default_factory=dict)
+    dataset_card: dict[str, object] = Field(default_factory=dict)
+    artifact_uri: str = Field(default="", max_length=500)
+    notes: str = Field(default="", max_length=4000)
+
+
+class ModelVersionUpdate(BaseModel):
+    status: Literal["registered", "candidate", "promoted", "retired"] | None = None
+    eval_metrics: dict[str, object] | None = None
+    artifact_uri: str | None = Field(default=None, max_length=500)
+    notes: str | None = Field(default=None, max_length=4000)
+
+
+class ModelVersionOut(ORMModel):
+    id: uuid.UUID
+    name: str
+    version: str
+    base_model: str
+    license: str
+    status: str
+    training_config: dict[str, object]
+    dataset_card: dict[str, object]
+    eval_metrics: dict[str, object] | None
+    artifact_uri: str
+    notes: str
     created_at: datetime

@@ -1,4 +1,4 @@
-from app.models.ai import AgentRun, ModelCall, ModelConfig
+from app.models.ai import AgentRun, ModelCall, ModelConfig, ModelVersion
 from app.models.base import Base
 from app.models.governance import ActivityLog, AuditLog, Notification
 from app.models.identity import (
@@ -10,6 +10,7 @@ from app.models.identity import (
     User,
 )
 from app.models.project import Project, ProjectMember
+from app.models.rag import RagChunk, RagDocument, RagEvaluation
 from app.models.sdlc import (
     ApprovalRequest,
     Artifact,
@@ -22,6 +23,10 @@ from app.models.sdlc import (
 from app.models.workspace import Comment, Milestone, Sprint, WorkItem, WorkItemLink
 
 __all__ = [
+    "ModelVersion",
+    "RagChunk",
+    "RagDocument",
+    "RagEvaluation",
     "AgentRun",
     "ModelCall",
     "ModelConfig",

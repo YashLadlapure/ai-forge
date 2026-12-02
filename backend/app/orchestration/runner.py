@@ -18,8 +18,9 @@ from app.models import AgentRun, ArtifactVersion, ModelCall, ModelConfig, Organi
 from app.models.base import utcnow
 from app.orchestration.providers import build_providers
 from app.orchestration.router import ModelRouter, RoutingError
+from app.schemas.rag import HitOut
 from app.schemas.sdlc import ArtifactCreate, RevisionCreate
-from app.services import artifacts
+from app.services import artifacts, rag
 from app.services.governance import notify, record_activity
 
 log = logging.getLogger("aiforge.agents")
@@ -42,7 +43,10 @@ def _parser(agent: AgentDefinition) -> Callable[[str], object]:
 
 
 def _build_prompt(
-    run: AgentRun, inputs: list[tuple[str, str]], target: tuple[str, str] | None
+    run: AgentRun,
+    inputs: list[tuple[str, str]],
+    target: tuple[str, str] | None,
+    memory: list[HitOut],
 ) -> str:
     budget = get_settings().ai_max_context_chars
     parts = [f"Task:\n{run.task.strip()}"]
@@ -57,6 +61,9 @@ def _build_prompt(
         chunk = content[: max(budget, 0)]
         budget -= len(chunk)
         parts.append(f"Project material (title: {title}):\n<data>\n{chunk}\n</data>")
+    for h in memory:
+        where = f"{h.artifact_title} v{h.version}" + (f" > {h.heading}" if h.heading else "")
+        parts.append(f"Approved project memory (source: {where}):\n<data>\n{h.text}\n</data>")
     return "\n\n".join(parts)
 
 
@@ -126,6 +133,26 @@ def _execute(s: Session, run_id: uuid.UUID) -> None:
     except AppError as exc:
         return _fail(s, run, f"Could not read the input artifacts: {exc.message}")
 
+    memory: list[HitOut] = []
+    if run.use_memory:
+        try:
+            skip = {uuid.UUID(i) for i in run.input_artifact_ids} | {run.target_artifact_id}
+            memory = [h for h in rag.search(ctx, pid, run.task, k=5) if h.artifact_id not in skip]
+        except Exception:  # noqa: BLE001 - memory is a help, never a reason to fail the run
+            s.rollback()
+            log.warning("project memory unavailable for run", extra={"run_id": str(run.id)})
+        run.context_refs = [
+            {
+                "artifact_id": str(h.artifact_id),
+                "title": h.artifact_title,
+                "version": h.version,
+                "heading": h.heading,
+                "score": h.score,
+            }
+            for h in memory
+        ]
+        s.commit()
+
     router = get_router()
     models = list(
         s.scalars(select(ModelConfig).where(ModelConfig.organization_id == run.organization_id))
@@ -138,7 +165,7 @@ def _execute(s: Session, run_id: uuid.UUID) -> None:
             run,
             router.candidates(models, preferred),
             agent.system_prompt,
-            _build_prompt(run, inputs, target),
+            _build_prompt(run, inputs, target, memory),
             schema,
             _parser(agent),
         )

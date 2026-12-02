@@ -12,6 +12,9 @@ from app.schemas.ai import (
     ModelCreate,
     ModelOut,
     ModelUpdate,
+    ModelVersionCreate,
+    ModelVersionOut,
+    ModelVersionUpdate,
     ProvenanceOut,
     ProviderOut,
     RunCreate,
@@ -95,3 +98,20 @@ def cancel(project_id: uuid.UUID, run_id: uuid.UUID, ctx: Auth) -> RunOut:
 @router.get(f"{P}/artifacts/{{artifact_id}}/provenance", response_model=list[ProvenanceOut])
 def provenance(project_id: uuid.UUID, artifact_id: uuid.UUID, ctx: Auth) -> list[ProvenanceOut]:
     return ai.provenance(ctx, project_id, artifact_id)
+
+
+@router.get("/ai/model-versions", response_model=list[ModelVersionOut])
+def model_versions(ctx: Auth) -> list[ModelVersionOut]:
+    return ai.list_model_versions(ctx)
+
+
+@router.post("/ai/model-versions", response_model=ModelVersionOut, status_code=201)
+def create_model_version(body: ModelVersionCreate, ctx: Auth) -> ModelVersionOut:
+    return ai.create_model_version(ctx, body)
+
+
+@router.patch("/ai/model-versions/{version_id}", response_model=ModelVersionOut)
+def update_model_version(
+    version_id: uuid.UUID, body: ModelVersionUpdate, ctx: Auth
+) -> ModelVersionOut:
+    return ai.update_model_version(ctx, version_id, body)

@@ -41,6 +41,17 @@ class Settings(BaseSettings):
     ai_max_attempts: int = 2
     ai_backoff_seconds: float = 1.0
     ai_max_context_chars: int = 40_000
+    # A model you fine-tuned yourself, served over an OpenAI-compatible API (vLLM, llama.cpp, Ollama).
+    custom_llm_base_url: str = ""
+    custom_llm_api_key: SecretStr | None = None
+
+    # Project memory (RAG). Vectors have a fixed size of 768; the "hash" embedder is an offline
+    # lexical stand-in for development and tests and is rejected in production.
+    embedding_provider: Literal["hash", "openai", "ollama"] = "hash"
+    embedding_model: str = ""
+    rag_chunk_chars: int = 900
+    rag_chunk_overlap: int = 120
+    max_upload_bytes: int = 5_000_000
 
     @model_validator(mode="after")
     def _reject_insecure_production(self) -> "Settings":
@@ -50,6 +61,8 @@ class Settings(BaseSettings):
             raise ValueError(
                 "AIFORGE_JWT_SECRET must be a unique value of 32+ characters in production"
             )
+        if self.env == "production" and self.embedding_provider == "hash":
+            raise ValueError("AIFORGE_EMBEDDING_PROVIDER must be openai or ollama in production")
         return self
 
     @property
