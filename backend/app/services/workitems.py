@@ -24,6 +24,7 @@ from app.models import (
     WorkItemLink,
 )
 from app.models import Milestone as MilestoneRow
+from app.models.base import utcnow
 from app.schemas.common import Page
 from app.schemas.workspace import (
     CommentCreate,
@@ -277,6 +278,7 @@ def create(ctx: AuthContext, project_id: uuid.UUID, body: WorkItemCreate) -> Wor
         due_date=body.due_date,
         labels=sorted({label.strip() for label in body.labels if label.strip()}),
         rank=_max_rank(s, project_id) + 1024.0,
+        completed_at=utcnow() if status == final_status(project) else None,
     )
     s.add(item)
     s.flush()
@@ -402,6 +404,8 @@ def update(
 
     old_assignee = item.assignee_id
     old_status = item.status
+    if "status" in fields and fields["status"] != old_status:
+        fields["completed_at"] = utcnow() if fields["status"] == final_status(project) else None
     values: dict[str, Any] = {**fields, "row_version": WorkItem.row_version + 1}
     result = cast(
         CursorResult[Any],
@@ -469,6 +473,8 @@ def move(
     else:
         item.rank = _max_rank(s, project_id) + 1024.0
     changed = status != item.status
+    if changed:
+        item.completed_at = utcnow() if status == final_status(project) else None
     item.status = status
     item.row_version += 1
     if changed:

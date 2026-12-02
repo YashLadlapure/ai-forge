@@ -1,9 +1,12 @@
 """Agent registry: every agent is a definition (who may run it, what it reads, what it must return)."""
 
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
 
 from pydantic import BaseModel
+
+from app.core.deps import AuthContext
 
 
 @dataclass(frozen=True)
@@ -20,6 +23,8 @@ class AgentDefinition:
     prompt_version: str
     output_model: type[BaseModel]
     render: Callable[[BaseModel], str]
+    # Optional facts computed by the platform from the project's own data, added to the prompt.
+    context: Callable[[AuthContext, uuid.UUID], str] | None = None
 
 
 _REGISTRY: dict[str, AgentDefinition] = {}
@@ -31,7 +36,7 @@ def register(agent: AgentDefinition) -> AgentDefinition:
 
 
 def all_agents() -> list[AgentDefinition]:
-    from app.agents import definitions  # noqa: F401  (importing registers the agents)
+    from app.agents import definitions, engineering  # noqa: F401  (importing registers the agents)
 
     return list(_REGISTRY.values())
 

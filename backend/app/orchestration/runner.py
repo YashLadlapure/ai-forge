@@ -47,6 +47,7 @@ def _build_prompt(
     inputs: list[tuple[str, str]],
     target: tuple[str, str] | None,
     memory: list[HitOut],
+    facts: str = "",
 ) -> str:
     budget = get_settings().ai_max_context_chars
     parts = [f"Task:\n{run.task.strip()}"]
@@ -61,6 +62,10 @@ def _build_prompt(
         chunk = content[: max(budget, 0)]
         budget -= len(chunk)
         parts.append(f"Project material (title: {title}):\n<data>\n{chunk}\n</data>")
+    if facts:
+        parts.append(
+            f"Metrics computed by the platform from project records:\n<data>\n{facts}\n</data>"
+        )
     for h in memory:
         where = f"{h.artifact_title} v{h.version}" + (f" > {h.heading}" if h.heading else "")
         parts.append(f"Approved project memory (source: {where}):\n<data>\n{h.text}\n</data>")
@@ -153,6 +158,13 @@ def _execute(s: Session, run_id: uuid.UUID) -> None:
         ]
         s.commit()
 
+    facts = ""
+    if agent.context is not None:
+        try:
+            facts = agent.context(ctx, pid)
+        except AppError as exc:
+            return _fail(s, run, f"Could not compute project metrics: {exc.message}")
+
     router = get_router()
     models = list(
         s.scalars(select(ModelConfig).where(ModelConfig.organization_id == run.organization_id))
@@ -165,7 +177,7 @@ def _execute(s: Session, run_id: uuid.UUID) -> None:
             run,
             router.candidates(models, preferred),
             agent.system_prompt,
-            _build_prompt(run, inputs, target, memory),
+            _build_prompt(run, inputs, target, memory, facts),
             schema,
             _parser(agent),
         )

@@ -144,7 +144,17 @@ def test_requirements_run_creates_a_draft_and_sends_it_for_approval(admin: Accou
 
 def test_every_agent_runs_and_renders(admin: Account) -> None:
     pid = _setup(admin)
-    expected = {"requirements": "srs", "planning": "release_plan", "architecture": "architecture"}
+    expected = {
+        "requirements": "srs",
+        "planning": "release_plan",
+        "architecture": "architecture",
+        "coding": "code_proposal",
+        "testing": "test_plan",
+        "security": "security_report",
+        "documentation": "documentation",
+        "devops": "devops_plan",
+        "monitoring": "health_report",
+    }
     agents = admin.client.get(_u(pid, "/agents"), headers=admin.h).json()
     assert {a["key"] for a in agents} == set(expected)
     assert all(a["can_run"] for a in agents)
@@ -224,7 +234,17 @@ def test_agent_permissions_follow_project_roles(admin: Account) -> None:
     flags = {
         a["key"]: a["can_run"] for a in dev.client.get(_u(pid, "/agents"), headers=dev.h).json()
     }
-    assert flags == {"requirements": False, "planning": True, "architecture": True}
+    assert flags == {
+        "requirements": False,
+        "planning": True,
+        "architecture": True,
+        "coding": True,
+        "testing": True,
+        "security": True,
+        "documentation": True,
+        "devops": True,
+        "monitoring": False,
+    }
 
 
 def test_agent_cannot_read_artifacts_the_requester_cannot(admin: Account) -> None:

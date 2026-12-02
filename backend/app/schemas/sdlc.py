@@ -17,6 +17,11 @@ ArtifactType = Literal[
     "risk_register",
     "release_plan",
     "retrospective",
+    "code_proposal",
+    "security_report",
+    "documentation",
+    "devops_plan",
+    "health_report",
     "other",
 ]
 

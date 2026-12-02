@@ -60,6 +60,8 @@ class WorkItem(Base, UUIDMixin, TimestampMixin):
     labels: Mapped[list[str]] = mapped_column(JSONType, default=list, nullable=False)
     row_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when the item reaches the final board column, cleared if it is reopened.
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class WorkItemLink(Base, UUIDMixin, TimestampMixin):
