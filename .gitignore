@@ -1,0 +1,44 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# ML artifacts (never commit weights or datasets)
+model-training/datasets/*
+!model-training/datasets/.gitkeep
+!model-training/datasets/README.md
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.ckpt
+mlruns/
+
+# Data / OS / editor
+*.sqlite3
+pgdata/
+uploads/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
