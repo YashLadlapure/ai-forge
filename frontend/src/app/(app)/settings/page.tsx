@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { GithubSettings } from "@/components/GithubSettings";
 import { Button, Card, CardHeader, ErrorState, Field, FormError, Input, PageHeader, Pagination, Select, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -323,6 +324,7 @@ export default function SettingsPage() {
         <ModelVersions isAdmin={isAdmin} />
         {isAdmin ? (
           <>
+            <GithubSettings />
             <Members />
             <Audit />
           </>

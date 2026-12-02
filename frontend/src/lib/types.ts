@@ -520,3 +520,61 @@ export interface PredictionT {
   reason: string;
   neighbours: { key: string; title: string; outcome: string; similarity: number }[];
 }
+
+export interface QualitySummary {
+  requirements: number;
+  covered_requirements: number;
+  uncovered: { id: string; key: string; title: string }[];
+  active_cases: number;
+  by_result: Record<string, number>;
+  pass_rate: number | null;
+  open_bugs: number;
+  failing_ci_links: number;
+  security: { open_by_severity: Record<string, number>; open_total: number } | null;
+}
+
+export interface TestCaseT {
+  id: string;
+  title: string;
+  kind: string;
+  requirement_id: string | null;
+  requirement_key: string | null;
+  preconditions: string;
+  steps: string[];
+  expected: string;
+  status: string;
+  source: string;
+  latest_result: string;
+  last_executed_at: string | null;
+  created_at: string;
+}
+
+export interface ExecutionT { id: string; result: string; notes: string; build_ref: string; bug_id: string | null; executed_by_name: string | null; created_at: string }
+
+export interface FindingT {
+  id: string;
+  source: string;
+  severity: string;
+  title: string;
+  location: string;
+  detail: string;
+  status: string;
+  status_note: string;
+  created_at: string;
+}
+
+export interface ScanResultT { scanned: number; new: number; reopened: number; existing: number; skipped: number; note: string }
+
+export interface GithubConn { connected: boolean; account_login: string | null; connected_at: string | null }
+
+export interface RepoLink {
+  id: string;
+  repo_full_name: string;
+  default_branch: string;
+  url: string;
+  created_at: string;
+  webhook_secret: string | null;
+  webhook_url: string | null;
+}
+
+export interface GitLinkT { id: string; repo_full_name: string; kind: string; ref: string; title: string; url: string; state: string; ci_state: string; source: string; updated_at: string }

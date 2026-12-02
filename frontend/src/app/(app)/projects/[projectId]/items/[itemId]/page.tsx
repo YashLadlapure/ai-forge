@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { PriorityBadge, TypeBadge } from "@/components/ItemBadges";
+import { GitLinks } from "@/components/GitLinks";
 import { Predictions } from "@/components/Predictions";
 import { WorkItemDialog } from "@/components/WorkItemDialog";
 import { Button, Card, CardHeader, ConfirmDialog, ErrorState, Field, FormError, Input, Select, Spinner, Textarea } from "@/components/ui";
@@ -156,6 +157,7 @@ export default function ItemPage() {
 
       <div className="space-y-6">
         {["story", "task", "bug", "subtask"].includes(it!.type) && <Predictions projectId={id} itemId={itemId} />}
+        <GitLinks projectId={id} itemId={itemId} canEdit={canEdit} />
         <Card>
           <CardHeader title="Dependencies and links" />
           <div className="space-y-3 p-5 text-sm">

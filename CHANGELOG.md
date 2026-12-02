@@ -1,5 +1,15 @@
 # Changelog
 
+## [Unreleased] — Phase 7: Quality, Security Scans and GitHub
+### Added
+- GitHub connection per organization with a read-only token stored encrypted; repository links with a one-time webhook secret; signed, idempotent webhook for pull requests, pushes and check runs; links to work items by key; manual links.
+- Test cases, executions, optional bug creation, import from a Testing agent run, and a quality summary (coverage, results, pass rate, bugs, failing CI).
+- Secret scan (artifacts and work items, never stores the value) and dependency scan (pasted manifest, osv.dev) with triage; `SECURITY_MANAGE` permission.
+- Quality, Security and Code project screens, GitHub section in Settings, git links on work items.
+- CI workflow and `backend/scripts/scan_repo.py`; migration 0006 (seven tables); 15 new backend tests (110 total, SQLite and PostgreSQL).
+### Not implemented or not verified
+- No live GitHub or osv.dev calls were made; the CI workflow has never run; nothing executes code or tests; no GitHub write actions or App authentication; the webhook is not rate limited.
+
 ## [Unreleased] — Phase 6: Engineering Agents and Intelligence
 ### Added
 - Coding, Testing and QA, Security, Documentation, DevOps, and Monitoring agents on the existing run, approval and provenance path. Output is text; nothing is executed or applied.

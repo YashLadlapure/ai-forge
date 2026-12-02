@@ -81,3 +81,18 @@ FRONTEND_ARCHITECTURE, MODEL_ROUTER_DESIGN (design in AGENT_ARCHITECTURE for now
 | Sandboxed code execution, running tests, security scans, GitHub and CI integration | Not implemented (Phase 7) |
 | Cycle time for items finished before this phase | Not available (no recorded time) |
 | Cost and token spend reporting | Not implemented |
+
+## Phase 7 status
+
+| Area | Status |
+|---|---|
+| GitHub connection (read-only token, encrypted), repository links, signed webhook, work item links, CI state | Completed (tested with mocked HTTP and signed payloads; no live GitHub) |
+| Test cases, executions, bug creation, import from Testing agent, quality summary | Completed |
+| Secret scan and dependency scan with triage | Completed (OSV tested with a mocked transport) |
+| Quality, Security and Code screens, GitHub settings, git links on work items | Completed |
+| CI workflow and repository credential scan | Partial: written and the scan runs locally; the workflow has never run (no remote) |
+| GitHub App authentication, GitHub write actions | Not implemented (read-only token by design) |
+| Running tests or code, sandboxes | Not implemented |
+| Live GitHub and osv.dev verification | Not tested |
+| Webhook rate limiting | Not implemented |
+

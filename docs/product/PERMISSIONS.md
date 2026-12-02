@@ -88,3 +88,9 @@ Phase 6 implementation: allowed roles per new agent: coding (developer, architec
 - Developer cannot edit another contributor's approved baseline; must create a revision proposal.
 - QA sees approved requirements, designs, code references and CI evidence for their project only.
 - A user in Project A cannot see anything in Project B unless a member there; retrieval for agents applies the same filter.
+
+## 8. Phase 7 additions
+- `SECURITY_MANAGE`: project manager, security engineer and DevOps engineer. Required to list or triage findings and to run scans. Others receive 403, and the quality summary hides security counts from them.
+- Scans read only artifacts and work items the person running them may view.
+- GitHub token: set and removed by organization admins only. Repository links are created and removed by people who can edit the project. Webhook calls are authenticated by signature, not by user.
+

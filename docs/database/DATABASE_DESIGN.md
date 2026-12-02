@@ -105,3 +105,12 @@ erDiagram
 
 ## Phase 6 additions (migration 0005)
 - `work_items.completed_at` (nullable): set when an item enters the final column, cleared on reopen. Items completed before this column existed stay NULL.
+
+## Phase 7 additions (migration 0006)
+- `github_connections` (one per organization: account login, encrypted token, created by).
+- `repository_links` (project, `repo_full_name`, default branch, encrypted webhook secret).
+- `github_webhook_events` (unique `delivery_id`, event, repository, matched item count) for de-duplication.
+- `git_links` (work item, repository link, kind branch|commit|pull_request, ref, title, url, state, head sha, CI state, source manual|webhook).
+- `test_cases` (project, optional requirement, title, kind, preconditions, steps, expected, status, source, latest result), `test_executions` (case, result, notes, build ref, optional bug, executed by).
+- `security_findings` (project, source secret_scan|dependency_scan, severity, title, location, detail without secrets, unique fingerprint per project, status, note).
+

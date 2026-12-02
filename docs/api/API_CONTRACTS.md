@@ -162,3 +162,18 @@ Agent run requests accept `use_project_memory` (default true); run responses inc
 | `GET /projects/{pid}/work-items/{id}/predictions` | `effort`, `defect` and `late` predictions with evidence: examples used, leave-one-out error versus baseline, nearest finished items, `reliable` and `available` flags | project member |
 
 New artifact types: `code_proposal`, `security_report`, `documentation`, `devops_plan`, `health_report`.
+
+## Phase 7: quality, security scans and GitHub
+| Method and path | Purpose | Who |
+|---|---|---|
+| `GET/PUT/DELETE /integrations/github` | Status; save a read-only token (validated against GitHub); disconnect | PUT, DELETE: org admin |
+| `GET /integrations/github/repos` | Repositories the token can read | org admin |
+| `GET/POST /projects/{pid}/repositories`, `DELETE …/{id}` | Linked repositories. Create returns `webhook_secret` and `webhook_url` once | create and delete need project edit |
+| `GET/POST /projects/{pid}/work-items/{id}/git-links`, `DELETE …/{link_id}` | Branch, commit or pull request links `{repository_id, kind, ref}` | add and remove need work edit |
+| `POST /webhooks/github` | GitHub deliveries; HMAC `X-Hub-Signature-256`; every failure is 401 `invalid_signature` | public |
+| `GET /projects/{pid}/quality/summary` | Coverage, results, pass rate, open bugs, failing CI links, security counts (only for security managers) | project member |
+| `GET/POST /projects/{pid}/test-cases` (filters `status`, `result`, `requirement_id`), `PATCH …/{id}`, `POST …/import {run_id}` | Test cases; import from a succeeded Testing run (idempotent) | read: member; write: work edit |
+| `GET/POST /projects/{pid}/test-cases/{id}/executions` | History; record `{result, notes, build_ref, create_bug}` | read: member; write: work edit |
+| `GET /projects/{pid}/security/findings` (filters `status`, `severity`), `PATCH …/{id} {status, note}` | Findings and triage; accepted risk and false positive need a note | `SECURITY_MANAGE` |
+| `POST /projects/{pid}/security/scans/secrets`, `POST …/dependencies {filename, content}` | Run a scan; returns `{scanned, new, reopened, existing, skipped, note}` | `SECURITY_MANAGE` |
+

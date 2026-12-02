@@ -20,7 +20,7 @@ MAX_BYTES = 1_000_000
 
 def main() -> int:
     files = subprocess.run(
-        ["git", "ls-files"], capture_output=True, text=True, check=True
+        ["git", "ls-files"], capture_output=True, text=True, check=True  # noqa: S607
     ).stdout.splitlines()
     found = 0
     for name in files:

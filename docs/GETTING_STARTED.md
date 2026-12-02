@@ -79,3 +79,13 @@ Open a project and choose **Project Memory**. Import a document (txt, md, pdf, d
 - **Better retrieval:** set `AIFORGE_EMBEDDING_PROVIDER=ollama` and `AIFORGE_EMBEDDING_MODEL=nomic-embed-text` (768 dimensions) or `openai` with an embedding model. Then use **Rebuild index**.
 - **PostgreSQL** needs pgvector. The Docker image `pgvector/pgvector:pg16` includes it; migration 0004 enables the extension.
 - **Your own fine-tuned model:** see `model-training/README.md`. Serve it behind an OpenAI-compatible endpoint, set `AIFORGE_CUSTOM_LLM_BASE_URL`, and register provider `custom` under **Settings > AI models**. Record its version and evaluation under **Settings > Fine-tuned model versions**.
+
+## Quality, security and GitHub (Phase 7)
+
+- **Test cases:** open a project, choose **Quality**, add test cases (or import them from a succeeded Testing agent run) and record results. A failed result can create a bug.
+- **Security scans:** choose **Security**. "Scan for secrets" checks artifacts and work items you can see. For dependencies, paste a `requirements.txt` (exact `==` pins) or `package.json`; names and versions are sent to osv.dev.
+- **GitHub:** an organization admin opens **Settings > GitHub** and saves a fine-grained token with read-only access. The token is encrypted with `AIFORGE_CREDENTIAL_ENCRYPTION_KEY` (set it in production).
+- **Link a repository:** in a project, **Code > Link repository** (`owner/name`). Copy the webhook URL and secret shown once into the repository's Settings > Webhooks (content type JSON; events: pull requests, pushes, check runs). GitHub must be able to reach `AIFORGE_PUBLIC_API_URL`; on a laptop use a tunnel.
+- **How links are made:** a work item key such as `BOOK-12` in a pull request title, branch name or commit message links it to that item. You can also add or remove links on the work item.
+- **CI:** `.github/workflows/ci.yml` runs the same checks as above once the repository is on GitHub. `python backend/scripts/scan_repo.py` runs the credential scan locally.
+
