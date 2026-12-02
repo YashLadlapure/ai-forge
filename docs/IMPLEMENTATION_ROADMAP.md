@@ -104,8 +104,8 @@ FRONTEND_ARCHITECTURE, MODEL_ROUTER_DESIGN (design in AGENT_ARCHITECTURE for now
 | Model comparison dashboard (usage, latency, errors, approval rate, fine-tuned versions) | Completed; no cost figures, no ranking |
 | Prediction readiness (ML) | Completed as a report on the existing analogy self-test |
 | Deployment records and delivery health (frequency, failure rate, time to restore) | Completed; records entered by people, no live probes |
-| Production Docker (images, Compose, migration job, pinned dependencies) | See release report: image build result is recorded there |
-| Backups and restore scripts | Completed and exercised on a development database; not rehearsed on a production host |
+| Production Docker (images, Compose, migration job, pinned dependencies) | Completed: both images build, the stack starts, migrations run, health checks pass and a registration and analytics call worked on a local run (no TLS, no real model) |
+| Backups and restore scripts | Completed; exercised on the development database and on the local production stack; not rehearsed on a real production host |
 | Deployment guide | Completed |
 | Metrics endpoint, tracing, alerting, TLS configuration, high availability | Not implemented |
 | Real-model quality, prediction accuracy on real data, trained custom model | Not tested (no provider key, dataset or GPU) |

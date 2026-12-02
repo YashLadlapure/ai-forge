@@ -19,7 +19,7 @@
 - Backup and restore: a dump of the development database was restored into a new database and had the same 24 tables; the scratch database was dropped.
 
 ## Not verified or not implemented
-- See the status table in the roadmap for the container build result.
+- Container build: both images built and the Compose stack ran locally (migrations, health checks, a registration, analytics call and a backup and restore). Pulling packages from PyPI timed out on the first attempts on a slow network, so the Dockerfile sets longer pip timeouts and retries. Not run on a real host, behind a proxy, or with a real model.
 - No live traffic, load, or long-running tests; no metrics endpoint, tracing or alerting; no TLS or proxy configuration shipped.
 - Prediction accuracy, model quality and fine-tuned model results remain untested on real data (no real provider, dataset or training run exists).
 - Cost reporting is not implemented.
