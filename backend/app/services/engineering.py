@@ -17,6 +17,7 @@ from app.models import (
     ApprovalRequest,
     Artifact,
     ArtifactRelationship,
+    Project,
     Sprint,
     WorkItem,
     WorkItemLink,
@@ -335,12 +336,63 @@ def _text(i: WorkItem) -> str:
     return f"{i.type} {i.title} {i.description} {i.acceptance_criteria} {' '.join(i.labels or [])}"
 
 
-def predictions(ctx: AuthContext, project_id: uuid.UUID, item_id: uuid.UUID) -> PredictionsOut:
-    project, _ = project_service.load(ctx, project_id)
+class ExampleSets:
+    """Finished items turned into labelled examples for the three analogy estimators."""
+
+    def __init__(
+        self,
+        names: dict[str, tuple[str, str]],
+        effort: list[analogy.Example],
+        defect: list[analogy.Example],
+        late: list[analogy.Example],
+    ) -> None:
+        self.names, self.effort, self.defect, self.late = names, effort, defect, late
+
+
+def example_sets(
+    ctx: AuthContext, project: Project, all_items: list[WorkItem], exclude: uuid.UUID | None
+) -> ExampleSets:
     s = ctx.session
     final = workitems.final_status(project)
-    all_items = list(
-        s.scalars(
+    bug_ids = {i.id for i in all_items if i.type == "bug"}
+    has_bug: set[uuid.UUID] = {i.parent_id for i in all_items if i.type == "bug" and i.parent_id}
+    for ln in s.scalars(select(WorkItemLink).where(WorkItemLink.project_id == project.id)):
+        if ln.to_id in bug_ids:
+            has_bug.add(ln.from_id)
+        if ln.from_id in bug_ids:
+            has_bug.add(ln.to_id)
+    finished = sorted(
+        (i for i in all_items if i.status == final and i.id != exclude),
+        key=lambda i: _aware(i.completed_at or i.updated_at),
+        reverse=True,
+    )
+    return ExampleSets(
+        {str(i.id): (f"{project.key}-{i.number}", i.title) for i in all_items},
+        [
+            analogy.Example(str(i.id), analogy.vectorize(_text(i)), float(i.story_points))
+            for i in finished
+            if i.story_points and i.type in DELIVERABLE
+        ],
+        [
+            analogy.Example(str(i.id), analogy.vectorize(_text(i)), float(i.id in has_bug))
+            for i in finished
+            if i.type in ("story", "task")
+        ],
+        [
+            analogy.Example(
+                str(i.id),
+                analogy.vectorize(_text(i)),
+                float(_aware(i.completed_at).date() > i.due_date),
+            )
+            for i in finished
+            if i.due_date and i.completed_at and i.type in DELIVERABLE
+        ],
+    )
+
+
+def project_items(ctx: AuthContext, project_id: uuid.UUID) -> list[WorkItem]:
+    return list(
+        ctx.session.scalars(
             select(WorkItem).where(
                 WorkItem.project_id == project_id,
                 WorkItem.organization_id == ctx.org_id,
@@ -348,22 +400,16 @@ def predictions(ctx: AuthContext, project_id: uuid.UUID, item_id: uuid.UUID) -> 
             )
         )
     )
+
+
+def predictions(ctx: AuthContext, project_id: uuid.UUID, item_id: uuid.UUID) -> PredictionsOut:
+    project, _ = project_service.load(ctx, project_id)
+    all_items = project_items(ctx, project_id)
     target = next((i for i in all_items if i.id == item_id), None)
     if target is None:
         raise not_found("Work item")
-    bug_ids = {i.id for i in all_items if i.type == "bug"}
-    has_bug: set[uuid.UUID] = {i.parent_id for i in all_items if i.type == "bug" and i.parent_id}
-    for ln in s.scalars(select(WorkItemLink).where(WorkItemLink.project_id == project_id)):
-        if ln.to_id in bug_ids:
-            has_bug.add(ln.from_id)
-        if ln.from_id in bug_ids:
-            has_bug.add(ln.to_id)
-    finished = sorted(
-        (i for i in all_items if i.status == final and i.id != item_id),
-        key=lambda i: _aware(i.completed_at or i.updated_at),
-        reverse=True,
-    )
-    names = {str(i.id): (f"{project.key}-{i.number}", i.title) for i in all_items}
+    sets = example_sets(ctx, project, all_items, item_id)
+    names = sets.names
     vec = analogy.vectorize(_text(target))
 
     def run(
@@ -417,39 +463,20 @@ def predictions(ctx: AuthContext, project_id: uuid.UUID, item_id: uuid.UUID) -> 
             ],
         )
 
-    effort_ex = [
-        analogy.Example(str(i.id), analogy.vectorize(_text(i)), float(i.story_points))
-        for i in finished
-        if i.story_points and i.type in DELIVERABLE
-    ]
-    defect_ex = [
-        analogy.Example(str(i.id), analogy.vectorize(_text(i)), float(i.id in has_bug))
-        for i in finished
-        if i.type in ("story", "task")
-    ]
-    late_ex = [
-        analogy.Example(
-            str(i.id),
-            analogy.vectorize(_text(i)),
-            float(_aware(i.completed_at).date() > i.due_date),
-        )
-        for i in finished
-        if i.due_date and i.completed_at and i.type in DELIVERABLE
-    ]
     return PredictionsOut(
         predictions=[
-            run("effort", "", effort_ex, "regression", lambda v: f"{int(v)} points"),
+            run("effort", "", sets.effort, "regression", lambda v: f"{int(v)} points"),
             run(
                 "defect",
                 "chance of a linked bug",
-                defect_ex,
+                sets.defect,
                 "binary",
                 lambda v: "had bugs" if v else "no bugs",
             ),
             run(
                 "late",
                 "chance of finishing late",
-                late_ex,
+                sets.late,
                 "binary",
                 lambda v: "finished late" if v else "on time",
             ),

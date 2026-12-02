@@ -11,7 +11,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api import ai, auth, engineering, github, org, projects, quality, rag, sdlc, workspace
+from app.api import (
+    ai,
+    analytics,
+    auth,
+    engineering,
+    github,
+    org,
+    projects,
+    quality,
+    rag,
+    sdlc,
+    workspace,
+)
 from app.core.config import get_settings
 from app.core.db import get_engine, get_session_factory
 from app.core.errors import register_exception_handlers
@@ -46,7 +58,7 @@ def create_app() -> FastAPI:
     configure_logging()
     app = FastAPI(
         title="AI-FORGE API",
-        version="0.6.0",
+        version="0.8.0",
         docs_url="/api/docs",
         openapi_url="/api/openapi.json",
         lifespan=lifespan,
@@ -116,6 +128,7 @@ def create_app() -> FastAPI:
     api.include_router(engineering.router)
     api.include_router(github.router)
     api.include_router(quality.router)
+    api.include_router(analytics.router)
     app.include_router(api)
 
     @app.get("/health/live", tags=["health"])

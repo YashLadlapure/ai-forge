@@ -1,6 +1,7 @@
 from app.models.ai import AgentRun, ModelCall, ModelConfig, ModelVersion
 from app.models.base import Base
 from app.models.engineering import (
+    Deployment,
     GithubConnection,
     GithubWebhookEvent,
     GitLink,
@@ -39,6 +40,7 @@ __all__ = [
     "SecurityFinding",
     "TestCase",
     "TestExecution",
+    "Deployment",
     "ModelVersion",
     "RagChunk",
     "RagDocument",

@@ -136,3 +136,26 @@ class SecurityFinding(Base, UUIDMixin, TimestampMixin):
     status: Mapped[str] = mapped_column(String(15), default="open", nullable=False)
     status_note: Mapped[str] = mapped_column(Text, default="", nullable=False)
     created_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)
+
+
+DEPLOY_ENVIRONMENTS = ("development", "staging", "production")
+DEPLOY_STATUSES = ("succeeded", "failed", "rolled_back")
+
+
+class Deployment(Base, UUIDMixin, TimestampMixin):
+    """A deployment someone recorded. The platform does not deploy anything itself."""
+
+    __tablename__ = "deployments"
+    __table_args__ = (Index("ix_deployments_project_time", "project_id", "deployed_at"),)
+
+    organization_id: Mapped[uuid.UUID] = _org()
+    project_id: Mapped[uuid.UUID] = _project()
+    environment: Mapped[str] = mapped_column(String(15), nullable=False)
+    version: Mapped[str] = mapped_column(String(80), nullable=False)
+    status: Mapped[str] = mapped_column(String(15), nullable=False)
+    git_ref: Mapped[str] = mapped_column(String(200), default="", nullable=False)
+    notes: Mapped[str] = mapped_column(Text, default="", nullable=False)
+    deployed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, nullable=False
+    )
+    created_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)

@@ -21,6 +21,7 @@ class Perm(StrEnum):
     ARTIFACT_EDIT = "artifact.edit"
     ARTIFACT_APPROVE = "artifact.approve"
     SECURITY_MANAGE = "security.manage"
+    DEPLOY_RECORD = "deploy.record"
 
 
 ORG_ROLES = ("org_admin", "org_member")
@@ -52,7 +53,8 @@ _PM = _CONTRIBUTOR | {
     Perm.ARTIFACT_APPROVE,
 }
 _SECURITY_ROLES = frozenset({"security_engineer", "devops_engineer"})
-PROJECT_ROLE_PERMS: dict[str, frozenset[Perm]] = {
+_DEPLOY_ROLES = frozenset({"project_manager", "devops_engineer"})
+_BASE_PERMS: dict[str, frozenset[Perm]] = {
     role: (
         _PM | {Perm.SECURITY_MANAGE}
         if role == "project_manager"
@@ -63,6 +65,10 @@ PROJECT_ROLE_PERMS: dict[str, frozenset[Perm]] = {
         else _CONTRIBUTOR
     )
     for role in PROJECT_ROLES
+}
+PROJECT_ROLE_PERMS: dict[str, frozenset[Perm]] = {
+    role: perms | {Perm.DEPLOY_RECORD} if role in _DEPLOY_ROLES else perms
+    for role, perms in _BASE_PERMS.items()
 }
 
 
