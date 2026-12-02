@@ -43,3 +43,10 @@ def get_session() -> Iterator[Session]:
     assert _factory is not None
     with _factory() as session:
         yield session
+
+
+def get_session_factory() -> sessionmaker[Session]:
+    """For background work that must open its own session outside a request."""
+    get_engine()
+    assert _factory is not None
+    return _factory

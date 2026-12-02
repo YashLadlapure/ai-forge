@@ -46,6 +46,7 @@ def client(engine: Engine) -> Iterator[TestClient]:
 
     app = create_app()
     app.dependency_overrides[get_session] = override
+    app.state.session_factory = lambda: factory  # background agent runs use the test engine
     reset_rate_limits()
     with TestClient(app, base_url="http://localhost") as c:
         yield c

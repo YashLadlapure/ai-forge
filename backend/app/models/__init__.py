@@ -1,3 +1,4 @@
+from app.models.ai import AgentRun, ModelCall, ModelConfig
 from app.models.base import Base
 from app.models.governance import ActivityLog, AuditLog, Notification
 from app.models.identity import (
@@ -21,6 +22,9 @@ from app.models.sdlc import (
 from app.models.workspace import Comment, Milestone, Sprint, WorkItem, WorkItemLink
 
 __all__ = [
+    "AgentRun",
+    "ModelCall",
+    "ModelConfig",
     "ActivityLog",
     "ApprovalRequest",
     "Artifact",

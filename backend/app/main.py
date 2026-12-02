@@ -3,18 +3,20 @@
 import logging
 import time
 import uuid
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app.api import auth, org, projects, sdlc, workspace
+from app.api import ai, auth, org, projects, sdlc, workspace
 from app.core.config import get_settings
-from app.core.db import get_engine
+from app.core.db import get_engine, get_session_factory
 from app.core.errors import register_exception_handlers
 from app.core.logging import client_ip_var, configure_logging, request_id_var
+from app.services import ai as ai_service
 
 log = logging.getLogger("aiforge.http")
 
@@ -26,19 +28,38 @@ SECURITY_HEADERS = {
 }
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    if get_settings().env != "test":
+        try:
+            with get_session_factory()() as session:
+                n = ai_service.fail_interrupted(session)
+            if n:
+                log.warning("marked %d interrupted agent runs as failed", n)
+        except Exception:  # noqa: BLE001 - the API must still start if the database is not ready yet
+            log.warning("could not clean up interrupted agent runs")
+    yield
+
+
 def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging()
     app = FastAPI(
-        title="AI-FORGE API", version="0.2.0", docs_url="/api/docs", openapi_url="/api/openapi.json"
+        title="AI-FORGE API",
+        version="0.4.0",
+        docs_url="/api/docs",
+        openapi_url="/api/openapi.json",
+        lifespan=lifespan,
     )
+    # Background agent runs open their own sessions through this (tests replace it).
+    app.state.session_factory = get_session_factory
     register_exception_handlers(app)
 
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
         allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
     )
 
@@ -85,6 +106,7 @@ def create_app() -> FastAPI:
     api.include_router(projects.router)
     api.include_router(workspace.router)
     api.include_router(sdlc.router)
+    api.include_router(ai.router)
     app.include_router(api)
 
     @app.get("/health/live", tags=["health"])

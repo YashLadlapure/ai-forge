@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DEV_SECRET = "dev-only-insecure-secret-change-me-32bytes!!"  # noqa: S105 - dev default, rejected in production
@@ -29,6 +29,18 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     auth_rate_limit_per_minute: int = 20
     max_request_bytes: int = 1_000_000
+
+    # AI providers. Keys stay on the backend and are never returned by the API or written to logs.
+    openai_api_key: SecretStr | None = None
+    openai_base_url: str = "https://api.openai.com/v1"
+    ollama_base_url: str = "http://localhost:11434"
+    # The offline demo model returns template output so the platform can be tried without a key.
+    # It is never available in production.
+    enable_demo_provider: bool = True
+    ai_timeout_seconds: float = 90.0
+    ai_max_attempts: int = 2
+    ai_backoff_seconds: float = 1.0
+    ai_max_context_chars: int = 40_000
 
     @model_validator(mode="after")
     def _reject_insecure_production(self) -> "Settings":
